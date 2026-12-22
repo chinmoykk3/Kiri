@@ -1,0 +1,89 @@
+# Kiri — Build Plan
+
+## Problem
+Small sellers need an online stall without building their own site, and two buyers must never be sold the same last item.
+
+## Users and workflows
+- **Vendor:** register → create store → wait for approval → add products → see orders → mark shipped
+- **Buyer:** browse → add to cart → check out → pay → see order status
+- **Admin:** approve or suspend stores → see platform totals
+
+## Scope
+**In:** three roles, storefronts, inventory lock, mock payment webhook, two dashboards.
+**Out:** real money, refunds, payouts, reviews, image uploads, email, shipping rates.
+
+## Phases
+Finish and commit each phase before starting the next.
+
+### 0. Setup
+- [ ] Install Code0, sign in, connect the repository (see README prerequisites)
+- [x] Create `client/` (Vite) and `server/`, ESLint, Prettier, `.env.example`
+- [ ] Connect to a MongoDB replica set
+
+**Done when:** `GET /api/health` returns ok from the React app.
+
+### 1. Accounts and roles
+- [ ] User model, register, login, logout, `me`
+- [ ] `requireAuth` and `requireRole` middleware, central error handler, admin seed script
+
+**Done when:** a buyer calling an admin route gets 403.
+
+### 2. Stores and products
+- [ ] Store and product models, vendor product CRUD, admin approval
+
+**Done when:** only approved stores show publicly, and vendor A cannot edit vendor B's product.
+
+### 3. Storefront and cart
+- [ ] Marketplace list, `/s/:slug` storefront, cart in localStorage
+- [ ] Loading, empty and error states
+
+**Done when:** a cart can hold items from two stores.
+
+### 4. Checkout and inventory lock
+- [ ] Checkout service with a transaction and idempotency key
+- [ ] Concurrency test **before** the UI
+
+**Done when:** 10 parallel checkouts for 1 item give exactly 1 success.
+
+### 5. Webhook and expiry
+- [ ] Mock gateway, signature check, event de-duplication, expiry job
+- [ ] "Send webhook twice" button backed by `POST /api/mock-gateway/replay` (secret stays server-side)
+
+**Done when:** a repeated event changes nothing.
+
+### 6. Dashboards and design
+- [ ] Vendor and admin stats with MongoDB aggregation
+- [ ] Apply `design.md`: tokens, bento grid, heatmap, segmented bar
+
+**Done when:** pages work at 375px and 1440px widths.
+
+### 7. Test, fix, document
+- [ ] Run the table below, fill the Code0 log, update known limitations
+
+## Test plan
+
+| # | Case | Expected | Result |
+|---|---|---|---|
+| 1 | Register with a used email | 409 | |
+| 2 | Register as admin | 400 (rejected by schema) | |
+| 3 | Vendor edits another vendor's product | 404 | |
+| 4 | Checkout with quantity 0 or -1 | 400 | |
+| 5 | Client sends a fake price | Server price used | |
+| 6 | 10 parallel buyers, stock 1 | 1 success, 9 get 409 | |
+| 7 | One cart item out of stock | Nothing reserved | |
+| 8 | Same idempotency key twice (same cart) | One order, returns existing order (200) | |
+| 9 | Wrong webhook signature | 401, no change | |
+| 10 | Same webhook twice | Stock deducted once | |
+| 11 | Payment fails | Hold released | |
+| 12 | Hold expires | Hold released, status `expired` | |
+| 13 | Success after expiry | `refund_required` | |
+| 14 | Unauthenticated call to protected route | 401 | |
+| 15 | Buyer calls admin route | 403 | |
+| 16 | Vendor sets stock below reserved | 409, stock unchanged | |
+| 17 | Checkout item from pending or suspended store | 409, nothing reserved | |
+| 18 | Multi-store order: vendor A views stats or ships | Only vendor A's items summed/shipped | |
+| 19 | Late failure webhook after `paid` or `expired` | 200, no change | |
+| 20 | Mock gateway called when `PAYMENTS_MODE !== 'mock'` | 404 | |
+| 21 | Same idempotency key with different cart payload | 409 | |
+
+Fill **Result** only after actually running each case.

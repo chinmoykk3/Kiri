@@ -1,0 +1,21 @@
+:root {
+  --ivory: #f7f7f3;
+  --white: #ffffff;
+  --ink: #171918;
+  --green: #168344;
+  --mint: #d0ebdd;
+  --grey: #e5e2d9;
+  --blue: #347fc1;
+  --blue-dark: #34789d;
+  --yellow: #f1de56;
+  --amber: #b87919;
+
+  --radius-lg: 28px;
+  --radius-md: 20px;
+  --border: 1px solid var(--grey);
+  --shadow: 0 12px 32px rgb(23 25 24 / 0.06);
+  --gap: 20px;
+
+  --font-head: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+}

@@ -11,6 +11,7 @@ Small sellers get their own storefront without building a website. Buyers shop a
 - 10-minute inventory lock at checkout
 - Signed, repeat-safe checkout webhooks
 - "Annual report" style statistics
+- INR (`₹`) pricing stored as integer paise
 
 **Stack:** MongoDB, Express, React, Node.js
 
@@ -42,7 +43,10 @@ npm run dev       # http://localhost:5173
 | `JWT_SECRET` | Long random string |
 | `WEBHOOK_SECRET` | Long random string |
 | `PAYMENTS_MODE` | `mock` |
-| `RESERVATION_MINUTES` | `10` (use `1` for demos) |
+| `RESERVATION_MINUTES` | `10` (use `1` for demos; with the 30s expiry job, holds expire in ~60–90s) |
+| `PORT` | Server port (default `5000`) |
+| `CLIENT_URL` | Allowed CORS origin (e.g. `http://localhost:5173`) |
+| `NODE_ENV` | `development`, `test`, or `production` (controls `Secure` cookie flag) |
 
 ## Demo script (3 minutes)
 
