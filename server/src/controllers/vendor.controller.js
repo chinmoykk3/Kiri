@@ -6,6 +6,11 @@ import {
   updateVendorProduct,
   updateVendorStore,
 } from '../services/catalog.service.js';
+import {
+  getVendorStats,
+  listVendorOrders,
+  shipVendorOrderItems,
+} from '../services/dashboard.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const getMyStore = asyncHandler(async (req, res) => {
@@ -36,4 +41,19 @@ export const createMyProduct = asyncHandler(async (req, res) => {
 export const updateMyProduct = asyncHandler(async (req, res) => {
   const product = await updateVendorProduct(req.user._id, req.params.id, req.body);
   res.json({ product });
+});
+
+export const getMyOrders = asyncHandler(async (req, res) => {
+  const orders = await listVendorOrders(req.user._id);
+  res.json({ orders });
+});
+
+export const shipOrder = asyncHandler(async (req, res) => {
+  const order = await shipVendorOrderItems(req.user._id, req.params.id);
+  res.json({ order });
+});
+
+export const getMyStats = asyncHandler(async (req, res) => {
+  const stats = await getVendorStats(req.user._id);
+  res.json(stats);
 });

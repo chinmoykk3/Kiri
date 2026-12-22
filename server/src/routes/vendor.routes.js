@@ -27,4 +27,12 @@ router.patch(
   vendorController.updateMyProduct
 );
 
+router.get('/orders', vendorController.getMyOrders);
+router.patch(
+  '/orders/:id/ship',
+  validate(objectIdParamSchema, 'params'),
+  vendorController.shipOrder
+);
+router.get('/stats', vendorController.getMyStats);
+
 export default router;

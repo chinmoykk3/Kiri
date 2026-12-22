@@ -61,6 +61,6 @@ A real provider in test mode, refunds, image uploads and vendor payouts.
 - Do not add libraries without saying why.
 
 ## Status
-- Current phase: 5 (complete — ready to commit and start phase 6)
-- Last done: WebhookEvent model, raw-body HMAC-SHA256 verification (`timingSafeEqual`), idempotent webhook processing, mock gateway `/pay` + `/replay` (`404` outside mock mode), `expireReservations` 30s job, wired client checkout/orders/mock payment UI; 28/28 server tests + lint + format + build passing
-- Open problems: none yet
+- Current phase: 6 (complete — ready to commit and start phase 7 final verification)
+- Last done: MongoDB aggregation dashboard service, `/api/vendor/orders`, `/api/vendor/orders/:id/ship`, `/api/vendor/stats`, `/api/admin/stats`, `StatCard`, `SegmentBar`, `Heatmap` (scrollable mobile), `/vendor` & `/admin` bento pages; 30/30 server tests (all 21 test-plan cases passing) + lint + client build green
+- Open problems: run manual browser responsive/demo check at `375px` and `1440px` and fill Code0 log in Phase 7

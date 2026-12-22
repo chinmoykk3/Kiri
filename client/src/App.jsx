@@ -9,6 +9,8 @@ import { OrdersPage } from './features/checkout/OrdersPage.jsx';
 import { OrderStatusPage } from './features/checkout/OrderStatusPage.jsx';
 import { LoginPage } from './features/auth/LoginPage.jsx';
 import { RegisterPage } from './features/auth/RegisterPage.jsx';
+import { VendorDashboardPage } from './features/vendor/VendorDashboardPage.jsx';
+import { AdminDashboardPage } from './features/admin/AdminDashboardPage.jsx';
 
 export default function App() {
   return (
@@ -23,6 +25,8 @@ export default function App() {
             <Route path="/orders/:id" element={<OrderStatusPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/vendor" element={<VendorDashboardPage />} />
+            <Route path="/admin" element={<AdminDashboardPage />} />
           </Routes>
         </Layout>
       </CartProvider>

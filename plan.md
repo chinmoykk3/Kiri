@@ -52,8 +52,8 @@ Finish and commit each phase before starting the next.
 **Done when:** a repeated event changes nothing.
 
 ### 6. Dashboards and design
-- [ ] Vendor and admin stats with MongoDB aggregation
-- [ ] Apply `design.md`: tokens, bento grid, heatmap, segmented bar
+- [x] Vendor and admin stats with MongoDB aggregation
+- [x] Apply `design.md`: tokens, bento grid, heatmap, segmented bar
 
 **Done when:** pages work at 375px and 1440px widths.
 
@@ -81,7 +81,7 @@ Finish and commit each phase before starting the next.
 | 15 | Buyer calls admin route | 403 | Pass |
 | 16 | Vendor sets stock below reserved | 409, stock unchanged | Pass |
 | 17 | Checkout item from pending or suspended store | 409, nothing reserved | Pass |
-| 18 | Multi-store order: vendor A views stats or ships | Only vendor A's items summed/shipped | |
+| 18 | Multi-store order: vendor A views stats or ships | Only vendor A's items summed/shipped | Pass |
 | 19 | Late failure webhook after `paid` or `expired` | 200, no change | Pass |
 | 20 | Mock gateway called when `PAYMENTS_MODE !== 'mock'` | 404 | Pass |
 | 21 | Same idempotency key with different cart payload | 409 | Pass |

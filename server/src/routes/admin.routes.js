@@ -8,6 +8,7 @@ const router = Router();
 
 router.use(requireAuth, requireRole('admin'));
 
+router.get('/stats', adminController.getStats);
 router.get('/stores', adminController.getStores);
 router.patch(
   '/stores/:id',
