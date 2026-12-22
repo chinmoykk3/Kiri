@@ -44,23 +44,32 @@ export function Heatmap({ data = [] }) {
     });
   }
 
+  const activeDays = cells.filter((cell) => cell.count > 0);
+
   return (
     <div className="stack-sm">
       <div className="heatmap-scroll">
-        <div className="heatmap-grid" role="img" aria-label="Daily orders heatmap for past year">
+        <div className="heatmap-grid" aria-hidden="true">
           {cells.map((cell) => (
             <span
               key={cell.key}
               className="heatmap-cell"
               style={{ backgroundColor: LEVEL_COLORS[cell.level] }}
               title={cell.label}
-              aria-label={cell.label}
             />
           ))}
         </div>
       </div>
 
-      <div className="heatmap-legend">
+      <ul className="sr-only">
+        {activeDays.length === 0 ? (
+          <li>No orders recorded in the past year.</li>
+        ) : (
+          activeDays.map((cell) => <li key={cell.key}>{cell.label}</li>)
+        )}
+      </ul>
+
+      <div className="heatmap-legend" aria-hidden="true">
         <span className="mono-meta">Less</span>
         {LEVEL_COLORS.map((color) => (
           <span key={color} className="heatmap-cell" style={{ backgroundColor: color }} />

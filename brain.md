@@ -61,6 +61,6 @@ A real provider in test mode, refunds, image uploads and vendor payouts.
 - Do not add libraries without saying why.
 
 ## Status
-- Current phase: 7 (code & docs complete; manual browser/demo check and Code0 log remain)
-- Last done: updated `README.md` setup, test count (30/30 across 6 files, all 21 plan cases passing), and known limitations
-- Open problems: run manual 3-minute demo at `375px` and `1440px`, fill Code0 log in `README.md`, and review `server/` `npm audit` advisories before production
+- Current phase: 7 (complete — all 5 Code0 activities logged and Heatmap ARIA fix applied)
+- Last done: completed all 5 Code0 reviews in VS Code, logged results in `README.md`, added Documentation + Screenshots sections, fixed `Heatmap.jsx` screen-reader accessibility (`aria-hidden` + `.sr-only` list)
+- Open problems: add screenshots/demo link to `README.md`, verify repo is public & pushed on GitHub, and review `server/` `npm audit` advisories before production
