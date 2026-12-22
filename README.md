@@ -59,6 +59,24 @@ npm run dev       # http://localhost:5173
 | `CLIENT_URL` | Allowed CORS origin (e.g. `http://localhost:5173`) |
 | `NODE_ENV` | `development`, `test`, or `production` (controls `Secure` cookie flag) |
 
+## Deploy on Vercel
+
+Kiri is configured for single-origin deployment on Vercel (React SPA + serverless Express API under `/api/*`, so `httpOnly` auth cookies work natively with no CORS mismatch).
+
+1. Push the repository to GitHub (already linked to `origin`).
+2. Import `chinmoykk3/Kiri` in Vercel — it reads [vercel.json](vercel.json) automatically.
+3. Add these **Environment Variables** in Vercel (**Settings → Environment Variables**):
+   - `MONGODB_URI` (include `/kiri` before `?`)
+   - `JWT_SECRET` (long random string)
+   - `WEBHOOK_SECRET` (long random string)
+   - `PAYMENTS_MODE` = `mock`
+   - `RESERVATION_MINUTES` = `10`
+   - `CLIENT_URL` = `https://<your-project>.vercel.app`
+4. In **MongoDB Atlas → Network Access**, allow Vercel serverless IPs (`0.0.0.0/0` is standard for Vercel's dynamic IPs; keep a strong DB password).
+5. Run `npm run seed` once locally against the same `MONGODB_URI` if your admin account isn't seeded yet.
+
+> **Serverless note:** On Vercel, the 30-second background `setInterval` expiry job in `server/src/server.js` does not run between invocations; `expireReservations()` runs continuously only on a long-running Node host.
+
 ## Screenshots & Demo
 
 _Add 4–5 screenshots (Marketplace, Cart, Order Status + mock payment, Vendor bento dashboard with heatmap, Admin approval table) or a short demo recording link here._
@@ -81,7 +99,7 @@ _Add 4–5 screenshots (Marketplace, Cart, Order Status + mock payment, Vendor b
 - Payments are simulated. No money moves.
 - `refund_required` orders are handled by hand.
 - Expired holds can take up to 30 extra seconds to release.
-- The expiry job is designed for a single server.
+- The expiry job (`setInterval`) is designed for a single long-running Node server (does not run continuously on Vercel serverless).
 - Product images are URLs only.
 - No email, shipping, taxes, payouts or password reset.
 - `npm audit` reports advisories in `server/` dependencies (review before any production deployment).
