@@ -61,6 +61,6 @@ A real provider in test mode, refunds, image uploads and vendor payouts.
 - Do not add libraries without saying why.
 
 ## Status
-- Current phase: 1 (complete — ready to commit and start phase 2)
-- Last done: User model, register/login/logout/`me`, `requireAuth`/`requireRole`, Zod `validate`, central error handler, idempotent `seed.js`, `MongoMemoryReplSet` cached (`8.3.16`), all 10 server tests passing
+- Current phase: 2 (complete — ready to commit and start phase 3)
+- Last done: Store & Product models, Zod validators, public `/api/stores` & `/api/products`, vendor store/product CRUD with atomic `reserved <= stock` restock check, admin store list/approve/suspend, 15/15 server tests passing
 - Open problems: `server/.env` still needs a live MongoDB replica set `MONGODB_URI` for running `npm run dev` / `npm run seed`

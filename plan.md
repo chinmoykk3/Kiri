@@ -29,7 +29,7 @@ Finish and commit each phase before starting the next.
 **Done when:** a buyer calling an admin route gets 403.
 
 ### 2. Stores and products
-- [ ] Store and product models, vendor product CRUD, admin approval
+- [x] Store and product models, vendor product CRUD, admin approval
 
 **Done when:** only approved stores show publicly, and vendor A cannot edit vendor B's product.
 
@@ -66,7 +66,7 @@ Finish and commit each phase before starting the next.
 |---|---|---|---|
 | 1 | Register with a used email | 409 | Pass |
 | 2 | Register as admin | 400 (rejected by schema) | Pass |
-| 3 | Vendor edits another vendor's product | 404 | |
+| 3 | Vendor edits another vendor's product | 404 | Pass |
 | 4 | Checkout with quantity 0 or -1 | 400 | |
 | 5 | Client sends a fake price | Server price used | |
 | 6 | 10 parallel buyers, stock 1 | 1 success, 9 get 409 | |
@@ -79,7 +79,7 @@ Finish and commit each phase before starting the next.
 | 13 | Success after expiry | `refund_required` | |
 | 14 | Unauthenticated call to protected route | 401 | Pass |
 | 15 | Buyer calls admin route | 403 | Pass |
-| 16 | Vendor sets stock below reserved | 409, stock unchanged | |
+| 16 | Vendor sets stock below reserved | 409, stock unchanged | Pass |
 | 17 | Checkout item from pending or suspended store | 409, nothing reserved | |
 | 18 | Multi-store order: vendor A views stats or ships | Only vendor A's items summed/shipped | |
 | 19 | Late failure webhook after `paid` or `expired` | 200, no change | |
