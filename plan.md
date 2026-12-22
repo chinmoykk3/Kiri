@@ -40,8 +40,8 @@ Finish and commit each phase before starting the next.
 **Done when:** a cart can hold items from two stores.
 
 ### 4. Checkout and inventory lock
-- [ ] Checkout service with a transaction and idempotency key
-- [ ] Concurrency test **before** the UI
+- [x] Checkout service with a transaction and idempotency key
+- [x] Concurrency test **before** the UI
 
 **Done when:** 10 parallel checkouts for 1 item give exactly 1 success.
 
@@ -67,11 +67,11 @@ Finish and commit each phase before starting the next.
 | 1 | Register with a used email | 409 | Pass |
 | 2 | Register as admin | 400 (rejected by schema) | Pass |
 | 3 | Vendor edits another vendor's product | 404 | Pass |
-| 4 | Checkout with quantity 0 or -1 | 400 | |
-| 5 | Client sends a fake price | Server price used | |
-| 6 | 10 parallel buyers, stock 1 | 1 success, 9 get 409 | |
-| 7 | One cart item out of stock | Nothing reserved | |
-| 8 | Same idempotency key twice (same cart) | One order, returns existing order (200) | |
+| 4 | Checkout with quantity 0 or -1 | 400 | Pass |
+| 5 | Client sends a fake price | Server price used | Pass |
+| 6 | 10 parallel buyers, stock 1 | 1 success, 9 get 409 | Pass |
+| 7 | One cart item out of stock | Nothing reserved | Pass |
+| 8 | Same idempotency key twice (same cart) | One order, returns existing order (200) | Pass |
 | 9 | Wrong webhook signature | 401, no change | |
 | 10 | Same webhook twice | Stock deducted once | |
 | 11 | Payment fails | Hold released | |
@@ -80,10 +80,10 @@ Finish and commit each phase before starting the next.
 | 14 | Unauthenticated call to protected route | 401 | Pass |
 | 15 | Buyer calls admin route | 403 | Pass |
 | 16 | Vendor sets stock below reserved | 409, stock unchanged | Pass |
-| 17 | Checkout item from pending or suspended store | 409, nothing reserved | |
+| 17 | Checkout item from pending or suspended store | 409, nothing reserved | Pass |
 | 18 | Multi-store order: vendor A views stats or ships | Only vendor A's items summed/shipped | |
 | 19 | Late failure webhook after `paid` or `expired` | 200, no change | |
 | 20 | Mock gateway called when `PAYMENTS_MODE !== 'mock'` | 404 | |
-| 21 | Same idempotency key with different cart payload | 409 | |
+| 21 | Same idempotency key with different cart payload | 409 | Pass |
 
 Fill **Result** only after actually running each case.

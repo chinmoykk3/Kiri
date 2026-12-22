@@ -61,6 +61,6 @@ A real provider in test mode, refunds, image uploads and vendor payouts.
 - Do not add libraries without saying why.
 
 ## Status
-- Current phase: 3 (complete — ready to commit and start phase 4)
-- Last done: added `/kiri` db path to `server/.env`, seeded `admin@kiri.local` into Atlas `kiri` db, built React Marketplace, `/s/:slug` Storefront, multi-store localStorage Cart, and Auth pages using `design.md` tokens; `lint`, `format:check`, and `vite build` pass
+- Current phase: 4 (complete — ready to commit and start phase 5)
+- Last done: Order model, transactional checkout service with atomic `$expr` reservation + `Idempotency-Key` replay/mismatch checks, `GET /api/orders`, `GET /api/orders/:id`, 22/22 server tests passing (including 10-parallel-buyers stock-1 race test)
 - Open problems: none yet

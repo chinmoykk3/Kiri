@@ -7,6 +7,7 @@ import storeRoutes from './routes/store.routes.js';
 import productRoutes from './routes/product.routes.js';
 import vendorRoutes from './routes/vendor.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import { checkoutRouter, ordersRouter } from './routes/checkout.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -32,6 +33,8 @@ export function createApp() {
   app.use('/api/products', productRoutes);
   app.use('/api/vendor', vendorRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/checkout', checkoutRouter);
+  app.use('/api/orders', ordersRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
