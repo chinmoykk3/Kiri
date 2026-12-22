@@ -1,11 +1,42 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card } from '../../components/ui/Card.jsx';
 import { Button } from '../../components/ui/Button.jsx';
+import { createCheckout } from '../../api/orders.js';
 import { formatPaise } from '../../utils/money.js';
+import { useAuth } from '../auth/AuthContext.jsx';
 import { useCart } from './CartContext.jsx';
 
 export function CartPage() {
-  const { groups, totalItems, totalPaise, updateQty, removeItem, clearCart } = useCart();
+  const { user } = useAuth();
+  const { items, groups, totalItems, totalPaise, updateQty, removeItem, clearCart } = useCart();
+  const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function handleCheckout() {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    setError(null);
+    setSubmitting(true);
+    try {
+      const idempotencyKey =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `chk_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      const payload = items.map((item) => ({ productId: item.productId, qty: item.qty }));
+      const data = await createCheckout(payload, idempotencyKey);
+      clearCart();
+      navigate(`/orders/${data.order.id}`);
+    } catch (err) {
+      setError(err.message || 'Could not place order.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <div className="stack-xl">
@@ -90,13 +121,30 @@ export function CartPage() {
               {totalItems} item(s) across {groups.length} store(s)
             </p>
             <p className="summary-note">
-              Final prices and stock locks are always verified by the server during checkout
-              (10-minute reservation wired in Phase 4).
+              Checking out reserves your items for 10 minutes while you complete payment. Prices are
+              always verified by the server.
             </p>
-            <Button variant="light" disabled>
-              Checkout (coming in Phase 4)
+
+            {user && user.role !== 'buyer' && (
+              <p className="summary-note">
+                Signed in as {user.role}. Switch to a buyer account to place orders.
+              </p>
+            )}
+
+            {error && <p className="summary-error">{error}</p>}
+
+            <Button
+              variant="light"
+              disabled={submitting || (user && user.role !== 'buyer')}
+              onClick={handleCheckout}
+            >
+              {!user
+                ? 'Sign in to check out'
+                : submitting
+                  ? 'Holding stock...'
+                  : 'Place order & hold stock'}
             </Button>
-            <Button variant="outline-light" onClick={clearCart}>
+            <Button variant="outline-light" onClick={clearCart} disabled={submitting}>
               Clear cart
             </Button>
           </Card>

@@ -46,8 +46,8 @@ Finish and commit each phase before starting the next.
 **Done when:** 10 parallel checkouts for 1 item give exactly 1 success.
 
 ### 5. Webhook and expiry
-- [ ] Mock gateway, signature check, event de-duplication, expiry job
-- [ ] "Send webhook twice" button backed by `POST /api/mock-gateway/replay` (secret stays server-side)
+- [x] Mock gateway, signature check, event de-duplication, expiry job
+- [x] "Send webhook twice" button backed by `POST /api/mock-gateway/replay` (secret stays server-side)
 
 **Done when:** a repeated event changes nothing.
 
@@ -72,18 +72,18 @@ Finish and commit each phase before starting the next.
 | 6 | 10 parallel buyers, stock 1 | 1 success, 9 get 409 | Pass |
 | 7 | One cart item out of stock | Nothing reserved | Pass |
 | 8 | Same idempotency key twice (same cart) | One order, returns existing order (200) | Pass |
-| 9 | Wrong webhook signature | 401, no change | |
-| 10 | Same webhook twice | Stock deducted once | |
-| 11 | Payment fails | Hold released | |
-| 12 | Hold expires | Hold released, status `expired` | |
-| 13 | Success after expiry | `refund_required` | |
+| 9 | Wrong webhook signature | 401, no change | Pass |
+| 10 | Same webhook twice | Stock deducted once | Pass |
+| 11 | Payment fails | Hold released | Pass |
+| 12 | Hold expires | Hold released, status `expired` | Pass |
+| 13 | Success after expiry | `refund_required` | Pass |
 | 14 | Unauthenticated call to protected route | 401 | Pass |
 | 15 | Buyer calls admin route | 403 | Pass |
 | 16 | Vendor sets stock below reserved | 409, stock unchanged | Pass |
 | 17 | Checkout item from pending or suspended store | 409, nothing reserved | Pass |
 | 18 | Multi-store order: vendor A views stats or ships | Only vendor A's items summed/shipped | |
-| 19 | Late failure webhook after `paid` or `expired` | 200, no change | |
-| 20 | Mock gateway called when `PAYMENTS_MODE !== 'mock'` | 404 | |
+| 19 | Late failure webhook after `paid` or `expired` | 200, no change | Pass |
+| 20 | Mock gateway called when `PAYMENTS_MODE !== 'mock'` | 404 | Pass |
 | 21 | Same idempotency key with different cart payload | 409 | Pass |
 
 Fill **Result** only after actually running each case.

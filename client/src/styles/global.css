@@ -553,6 +553,73 @@ a {
   height: 140px;
 }
 
+.summary-error {
+  margin: 0;
+  color: var(--yellow);
+  font-size: 0.9rem;
+}
+
+.webhook-log {
+  background: rgb(255 255 255 / 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  word-break: break-word;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 12px 8px;
+  border-bottom: var(--border);
+  white-space: nowrap;
+}
+
+.data-table th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.data-table .num {
+  text-align: right;
+}
+
+.status-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--grey);
+  background: var(--ivory);
+  color: var(--ink);
+}
+
+.status-badge--paid {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+
+.status-badge--pending,
+.status-badge--refund_required {
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+
 @media (max-width: 900px) {
   .store-grid,
   .product-grid,

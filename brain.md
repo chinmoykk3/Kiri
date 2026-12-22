@@ -61,6 +61,6 @@ A real provider in test mode, refunds, image uploads and vendor payouts.
 - Do not add libraries without saying why.
 
 ## Status
-- Current phase: 4 (complete — ready to commit and start phase 5)
-- Last done: Order model, transactional checkout service with atomic `$expr` reservation + `Idempotency-Key` replay/mismatch checks, `GET /api/orders`, `GET /api/orders/:id`, 22/22 server tests passing (including 10-parallel-buyers stock-1 race test)
+- Current phase: 5 (complete — ready to commit and start phase 6)
+- Last done: WebhookEvent model, raw-body HMAC-SHA256 verification (`timingSafeEqual`), idempotent webhook processing, mock gateway `/pay` + `/replay` (`404` outside mock mode), `expireReservations` 30s job, wired client checkout/orders/mock payment UI; 28/28 server tests + lint + format + build passing
 - Open problems: none yet

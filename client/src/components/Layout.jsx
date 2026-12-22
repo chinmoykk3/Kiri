@@ -30,6 +30,9 @@ export function Layout({ children }) {
             </NavLink>
             {user ? (
               <>
+                <NavLink to="/orders" className="nav-link">
+                  Orders
+                </NavLink>
                 <span className="nav-user">
                   {user.name} · {user.role}
                 </span>

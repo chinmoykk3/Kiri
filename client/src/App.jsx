@@ -5,6 +5,8 @@ import { Layout } from './components/Layout.jsx';
 import { MarketplacePage } from './features/marketplace/MarketplacePage.jsx';
 import { StorefrontPage } from './features/marketplace/StorefrontPage.jsx';
 import { CartPage } from './features/checkout/CartPage.jsx';
+import { OrdersPage } from './features/checkout/OrdersPage.jsx';
+import { OrderStatusPage } from './features/checkout/OrderStatusPage.jsx';
 import { LoginPage } from './features/auth/LoginPage.jsx';
 import { RegisterPage } from './features/auth/RegisterPage.jsx';
 
@@ -17,6 +19,8 @@ export default function App() {
             <Route path="/" element={<MarketplacePage />} />
             <Route path="/s/:slug" element={<StorefrontPage />} />
             <Route path="/cart" element={<CartPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/orders/:id" element={<OrderStatusPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
           </Routes>

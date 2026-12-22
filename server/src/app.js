@@ -8,6 +8,7 @@ import productRoutes from './routes/product.routes.js';
 import vendorRoutes from './routes/vendor.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import { checkoutRouter, ordersRouter } from './routes/checkout.routes.js';
+import { mockGatewayRouter, webhookRouter } from './routes/payment.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -21,8 +22,8 @@ export function createApp() {
     })
   );
 
-  // Phase 5: mount POST /api/webhooks/payment with express.raw({ type: 'application/json' })
-  // BEFORE express.json() so HMAC-SHA256 verifies the exact raw request bytes.
+  // Mount payment webhook with raw body parser BEFORE express.json() so HMAC verifies exact bytes.
+  app.use('/api/webhooks', express.raw({ type: 'application/json' }), webhookRouter);
 
   app.use(express.json());
   app.use(cookieParser());
@@ -35,6 +36,7 @@ export function createApp() {
   app.use('/api/admin', adminRoutes);
   app.use('/api/checkout', checkoutRouter);
   app.use('/api/orders', ordersRouter);
+  app.use('/api/mock-gateway', mockGatewayRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
