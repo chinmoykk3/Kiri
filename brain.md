@@ -61,6 +61,6 @@ A real provider in test mode, refunds, image uploads and vendor payouts.
 - Do not add libraries without saying why.
 
 ## Status
-- Current phase: 0 (scaffold done; MongoDB replica set `.env` pending)
-- Last done: root linting/formatting, `server/` Express + Vitest + health route, `client/` Vite + React + design tokens, verified `/api/health` through Vite proxy
-- Open problems: `server/.env` needs a live MongoDB replica set `MONGODB_URI`; `server/` has 6 npm audit findings (review before production)
+- Current phase: 1 (code written; auth tests waiting on `mongodb-memory-server` binary download)
+- Last done: User model, register/login/logout/`me`, `requireAuth`/`requireRole`, Zod `validate`, central duplicate/CastError handling, idempotent `seed.js`, `tests/auth.test.js`, removed stray `kiri: file:..` npm 9 `--prefix` entries from `server/` and `client/`
+- Open problems: stale lockfile `C:\Users\Asus\.cache\mongodb-binaries\8.2.6.lock` (from Dec 8, dead PID 28684) + partial `.downloading` zip blocks `mongodb-memory-server` download; `server/.env` still needs a live MongoDB replica set `MONGODB_URI`

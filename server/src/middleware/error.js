@@ -12,12 +12,27 @@ export function notFoundHandler(req, _res, next) {
 }
 
 export function errorHandler(err, _req, res, _next) {
-  const status = err.status || 500;
-  const code = err.code || (status === 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR');
-  const message =
-    status === 500 && process.env.NODE_ENV === 'production'
-      ? 'Something went wrong.'
-      : err.message || 'Something went wrong.';
+  let status = err.status || 500;
+  let code = err.code || (status === 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR');
+  let message = err.message || 'Something went wrong.';
+  let details = err.details ?? null;
+
+  if (err.code === 11000) {
+    status = 409;
+    code = 'DUPLICATE';
+    const field = Object.keys(err.keyPattern || {})[0] || 'record';
+    message = `A record with that ${field} already exists.`;
+    details = null;
+  } else if (err.name === 'CastError') {
+    status = 400;
+    code = 'INVALID_ID';
+    message = `Invalid ${err.path || 'identifier'}.`;
+    details = null;
+  }
+
+  if (status === 500 && process.env.NODE_ENV === 'production') {
+    message = 'Something went wrong.';
+  }
 
   if (status === 500) {
     console.error('[error]', err);
@@ -27,7 +42,7 @@ export function errorHandler(err, _req, res, _next) {
     error: {
       code,
       message,
-      details: err.details ?? null,
+      details,
     },
   });
 }

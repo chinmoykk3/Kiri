@@ -5,19 +5,22 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "seed": "node src/seed.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "kiri": "file:..",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.9.5",
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^12.1.0",
     "supertest": "^7.0.0",
     "vitest": "^3.0.4"
   }
