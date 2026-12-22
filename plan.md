@@ -58,7 +58,8 @@ Finish and commit each phase before starting the next.
 **Done when:** pages work at 375px and 1440px widths.
 
 ### 7. Test, fix, document
-- [ ] Run the table below, fill the Code0 log, update known limitations
+- [x] Run the table below, update known limitations
+- [ ] Fill the Code0 development log in `README.md` and run the manual 375px / 1440px demo check
 
 ## Test plan
 

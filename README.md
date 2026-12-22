@@ -1,6 +1,6 @@
 # Kiri — Multi-Vendor Marketplace (MERN)
 
-> **Status:** design stage. The code described here is not written yet. Update this note and the steps below as you build.
+> **Status:** Phases 0–6 implemented and verified (30/30 automated server tests passing, ESLint/Prettier/Vite build green). Fill in the Code0 development log and run the 3-minute demo script below before submission.
 
 Small sellers get their own storefront without building a website. Buyers shop across stores with one cart, and stock is held during checkout so it cannot be oversold.
 
@@ -23,13 +23,17 @@ Small sellers get their own storefront without building a website. Buyers shop a
 - A Frigga account for Code0
 - One signed-in coding agent CLI, which Code0 requires: Claude Code, OpenAI Codex, GitHub Copilot CLI or Cursor
 
-## Setup (planned)
+## Setup
 
 ```bash
+# root (linting and formatting)
+npm install
+
 # server
 cd server && npm install
 cp .env.example .env
-npm run seed      # admin and demo data
+# add your MongoDB replica set URI (include /kiri before ?) plus random secrets
+npm run seed      # creates admin account (admin@kiri.local; set ADMIN_PASSWORD in prod)
 npm run dev       # http://localhost:5000
 
 # client (second terminal)
@@ -58,7 +62,8 @@ npm run dev       # http://localhost:5173
 
 ## Testing
 
-`cd server && npm test`. The test cases are listed in `plan.md`.
+- `npm run lint` and `npm run format:check` (from repo root) verify code style and formatting.
+- `cd server && npm test`. The 21 test cases are listed in `plan.md` (all passing across 6 test files / 30 tests using `mongodb-memory-server` replica set).
 
 ## Known limitations
 
@@ -68,6 +73,8 @@ npm run dev       # http://localhost:5173
 - The expiry job is designed for a single server.
 - Product images are URLs only.
 - No email, shipping, taxes, payouts or password reset.
+- `npm audit` reports advisories in `server/` dependencies (review before any production deployment).
+- The `seed.js` script creates the admin account only; demo stores/products are created via the UI during the demo.
 
 ## Code0 development log
 

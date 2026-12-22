@@ -61,6 +61,6 @@ A real provider in test mode, refunds, image uploads and vendor payouts.
 - Do not add libraries without saying why.
 
 ## Status
-- Current phase: 6 (complete — ready to commit and start phase 7 final verification)
-- Last done: MongoDB aggregation dashboard service, `/api/vendor/orders`, `/api/vendor/orders/:id/ship`, `/api/vendor/stats`, `/api/admin/stats`, `StatCard`, `SegmentBar`, `Heatmap` (scrollable mobile), `/vendor` & `/admin` bento pages; 30/30 server tests (all 21 test-plan cases passing) + lint + client build green
-- Open problems: run manual browser responsive/demo check at `375px` and `1440px` and fill Code0 log in Phase 7
+- Current phase: 7 (code & docs complete; manual browser/demo check and Code0 log remain)
+- Last done: updated `README.md` setup, test count (30/30 across 6 files, all 21 plan cases passing), and known limitations
+- Open problems: run manual 3-minute demo at `375px` and `1440px`, fill Code0 log in `README.md`, and review `server/` `npm audit` advisories before production
