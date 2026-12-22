@@ -13,7 +13,8 @@ function getReservationMinutes() {
 function canonicalizeItems(items) {
   const merged = new Map();
   for (const item of items) {
-    merged.set(item.productId, (merged.get(item.productId) || 0) + item.qty);
+    const normalizedId = item.productId.toLowerCase();
+    merged.set(normalizedId, (merged.get(normalizedId) || 0) + item.qty);
   }
   return Array.from(merged.entries())
     .map(([productId, qty]) => ({ productId, qty }))

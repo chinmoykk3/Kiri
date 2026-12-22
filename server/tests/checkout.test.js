@@ -183,7 +183,7 @@ describe('Checkout & inventory lock (Phase 4)', () => {
     const replay = await buyer
       .post('/api/checkout')
       .set('Idempotency-Key', 'same-key-123')
-      .send({ items: [{ productId: product._id.toString(), qty: 1 }] });
+      .send({ items: [{ productId: product._id.toString().toUpperCase(), qty: 1 }] });
     expect(replay.status).toBe(200);
     expect(replay.body.order.id).toBe(first.body.order.id);
 
@@ -193,6 +193,33 @@ describe('Checkout & inventory lock (Phase 4)', () => {
       .send({ items: [{ productId: product._id.toString(), qty: 2 }] });
     expect(mismatch.status).toBe(409);
     expect(mismatch.body.error.code).toBe('IDEMPOTENCY_MISMATCH');
+
+    const fresh = await Product.findById(product._id).lean();
+    expect(fresh.reserved).toBe(1);
+    expect(await Order.countDocuments()).toBe(1);
+  });
+
+  it('deduplicates concurrent requests from the same buyer with the same idempotency key', async () => {
+    const app = createApp();
+    const { product } = await seedApprovedStoreAndProduct(app, {
+      slug: 'race-idem',
+      stock: 5,
+    });
+    const { agent: buyer } = await registerAgent(app, 'Race Buyer', 'race-buyer@ex.com');
+
+    const [first, second] = await Promise.all([
+      buyer
+        .post('/api/checkout')
+        .set('Idempotency-Key', 'concurrent-same-key')
+        .send({ items: [{ productId: product._id.toString(), qty: 1 }] }),
+      buyer
+        .post('/api/checkout')
+        .set('Idempotency-Key', 'concurrent-same-key')
+        .send({ items: [{ productId: product._id.toString(), qty: 1 }] }),
+    ]);
+
+    expect([first.status, second.status].sort()).toEqual([200, 201]);
+    expect(first.body.order.id).toBe(second.body.order.id);
 
     const fresh = await Product.findById(product._id).lean();
     expect(fresh.reserved).toBe(1);

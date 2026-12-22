@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-const objectIdSchema = z.string().regex(/^[a-fA-F0-9]{24}$/, 'Invalid product ID.');
+const objectIdSchema = z
+  .string()
+  .regex(/^[a-fA-F0-9]{24}$/, 'Invalid product ID.')
+  .transform((value) => value.toLowerCase());
 
 export const checkoutSchema = z.object({
   items: z
