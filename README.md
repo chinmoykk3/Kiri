@@ -1,1 +1,82 @@
-# Kiri
+# Kiri — Multi-Vendor Marketplace (MERN)
+
+> **Status:** design stage. The code described here is not written yet. Update this note and the steps below as you build.
+
+Small sellers get their own storefront without building a website. Buyers shop across stores with one cart, and stock is held during checkout so it cannot be oversold.
+
+## Features
+
+- Separate storefronts at `/s/:slug`
+- Buyer, vendor and admin roles with their own dashboards
+- 10-minute inventory lock at checkout
+- Signed, repeat-safe checkout webhooks
+- "Annual report" style statistics
+
+**Stack:** MongoDB, Express, React, Node.js
+
+## Prerequisites
+
+- Node.js LTS (20.19+ or 22.12+)
+- MongoDB replica set (MongoDB Atlas free tier is the easiest)
+- [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0)
+- A Frigga account for Code0
+- One signed-in coding agent CLI, which Code0 requires: Claude Code, OpenAI Codex, GitHub Copilot CLI or Cursor
+
+## Setup (planned)
+
+```bash
+# server
+cd server && npm install
+cp .env.example .env
+npm run seed      # admin and demo data
+npm run dev       # http://localhost:5000
+
+# client (second terminal)
+cd client && npm install
+npm run dev       # http://localhost:5173
+```
+
+| Variable | Meaning |
+| --- | --- |
+| `MONGODB_URI` | Replica set connection string |
+| `JWT_SECRET` | Long random string |
+| `WEBHOOK_SECRET` | Long random string |
+| `PAYMENTS_MODE` | `mock` |
+| `RESERVATION_MINUTES` | `10` (use `1` for demos) |
+
+## Demo script (3 minutes)
+
+1. Admin approves a new store.
+2. Vendor adds a product with stock 1.
+3. Two buyers check out. One gets "out of stock".
+4. The winner pays. The vendor dashboard updates.
+5. Send the webhook again. Nothing changes.
+
+## Testing
+
+`cd server && npm test`. The test cases are listed in `plan.md`.
+
+## Known limitations
+
+- Payments are simulated. No money moves.
+- `refund_required` orders are handled by hand.
+- Expired holds can take up to 30 extra seconds to release.
+- The expiry job is designed for a single server.
+- Product images are URLs only.
+- No email, shipping, taxes, payouts or password reset.
+
+## Code0 development log
+
+The prompts are ready to use. **Fill the last three columns after doing each activity**, with what really happened.
+
+| # | Activity and prompt | How it helped | What I verified | Outcome |
+| --- | --- | --- | --- | --- |
+| 1 | **Understanding** (after phase 1): "Trace a login request from the React form to MongoDB and list each file." | | | |
+| 2 | **API creation:** "Plan and build POST /api/checkout from architecture.md, sections 5 to 7." | | | |
+| 3 | **Database integration and testing:** "Write a test with 10 parallel checkouts for a product with stock 1." | | | |
+| 4 | **Debugging:** "The webhook signature check fails (paste the error). Find the cause before changing code." | | | |
+| 5 | **Component development:** "Build the sales Heatmap component following design.md." | | | |
+
+Ways to verify: read the diff, run the tests, call the API yourself, inspect the documents in Atlas, and break the code on purpose to see the test fail.
+
+For activity 4, log a real bug. If a different one comes up, record that one.
