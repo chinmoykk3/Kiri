@@ -23,8 +23,8 @@ Finish and commit each phase before starting the next.
 **Done when:** `GET /api/health` returns ok from the React app.
 
 ### 1. Accounts and roles
-- [ ] User model, register, login, logout, `me`
-- [ ] `requireAuth` and `requireRole` middleware, central error handler, admin seed script
+- [x] User model, register, login, logout, `me`
+- [x] `requireAuth` and `requireRole` middleware, central error handler, admin seed script
 
 **Done when:** a buyer calling an admin route gets 403.
 
@@ -64,8 +64,8 @@ Finish and commit each phase before starting the next.
 
 | # | Case | Expected | Result |
 |---|---|---|---|
-| 1 | Register with a used email | 409 | |
-| 2 | Register as admin | 400 (rejected by schema) | |
+| 1 | Register with a used email | 409 | Pass |
+| 2 | Register as admin | 400 (rejected by schema) | Pass |
 | 3 | Vendor edits another vendor's product | 404 | |
 | 4 | Checkout with quantity 0 or -1 | 400 | |
 | 5 | Client sends a fake price | Server price used | |
@@ -77,8 +77,8 @@ Finish and commit each phase before starting the next.
 | 11 | Payment fails | Hold released | |
 | 12 | Hold expires | Hold released, status `expired` | |
 | 13 | Success after expiry | `refund_required` | |
-| 14 | Unauthenticated call to protected route | 401 | |
-| 15 | Buyer calls admin route | 403 | |
+| 14 | Unauthenticated call to protected route | 401 | Pass |
+| 15 | Buyer calls admin route | 403 | Pass |
 | 16 | Vendor sets stock below reserved | 409, stock unchanged | |
 | 17 | Checkout item from pending or suspended store | 409, nothing reserved | |
 | 18 | Multi-store order: vendor A views stats or ships | Only vendor A's items summed/shipped | |
