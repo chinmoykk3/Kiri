@@ -1,56 +1,27 @@
-import { useEffect, useState } from 'react';
-import { apiFetch } from './api/client.js';
+import { Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './features/auth/AuthContext.jsx';
+import { CartProvider } from './features/checkout/CartContext.jsx';
+import { Layout } from './components/Layout.jsx';
+import { MarketplacePage } from './features/marketplace/MarketplacePage.jsx';
+import { StorefrontPage } from './features/marketplace/StorefrontPage.jsx';
+import { CartPage } from './features/checkout/CartPage.jsx';
+import { LoginPage } from './features/auth/LoginPage.jsx';
+import { RegisterPage } from './features/auth/RegisterPage.jsx';
 
 export default function App() {
-  const [state, setState] = useState({ loading: true, data: null, error: null });
-
-  useEffect(() => {
-    let active = true;
-
-    apiFetch('/api/health')
-      .then((data) => {
-        if (active) setState({ loading: false, data, error: null });
-      })
-      .catch((error) => {
-        if (active) setState({ loading: false, data: null, error: error.message });
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
-    <main className="setup-shell">
-      <p className="section-label">Kiri · Phase 0 Setup</p>
-      <h1 className="setup-headline">Multi-vendor marketplace, ready to build.</h1>
-
-      <section className="status-card" aria-live="polite">
-        <p className="section-label">API Health (/api/health)</p>
-
-        {state.loading && (
-          <>
-            <div className="skeleton" aria-label="Loading API status" />
-            <p className="status-meta">Checking server connection...</p>
-          </>
-        )}
-
-        {!state.loading && state.data && (
-          <>
-            <p className="status-value status-value--ok">{state.data.status.toUpperCase()}</p>
-            <p className="status-meta">database: {state.data.db}</p>
-          </>
-        )}
-
-        {!state.loading && state.error && (
-          <>
-            <p className="status-value">ERROR</p>
-            <p className="status-meta">
-              Could not reach the API ({state.error}). Start the server on port 5000 and refresh.
-            </p>
-          </>
-        )}
-      </section>
-    </main>
+    <AuthProvider>
+      <CartProvider>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<MarketplacePage />} />
+            <Route path="/s/:slug" element={<StorefrontPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Routes>
+        </Layout>
+      </CartProvider>
+    </AuthProvider>
   );
 }

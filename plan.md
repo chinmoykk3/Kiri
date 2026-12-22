@@ -18,7 +18,7 @@ Finish and commit each phase before starting the next.
 ### 0. Setup
 - [ ] Install Code0, sign in, connect the repository (see README prerequisites)
 - [x] Create `client/` (Vite) and `server/`, ESLint, Prettier, `.env.example`
-- [ ] Connect to a MongoDB replica set
+- [x] Connect to a MongoDB replica set
 
 **Done when:** `GET /api/health` returns ok from the React app.
 
@@ -34,8 +34,8 @@ Finish and commit each phase before starting the next.
 **Done when:** only approved stores show publicly, and vendor A cannot edit vendor B's product.
 
 ### 3. Storefront and cart
-- [ ] Marketplace list, `/s/:slug` storefront, cart in localStorage
-- [ ] Loading, empty and error states
+- [x] Marketplace list, `/s/:slug` storefront, cart in localStorage
+- [x] Loading, empty and error states
 
 **Done when:** a cart can hold items from two stores.
 

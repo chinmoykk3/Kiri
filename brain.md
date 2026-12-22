@@ -61,6 +61,6 @@ A real provider in test mode, refunds, image uploads and vendor payouts.
 - Do not add libraries without saying why.
 
 ## Status
-- Current phase: 2 (complete — ready to commit and start phase 3)
-- Last done: Store & Product models, Zod validators, public `/api/stores` & `/api/products`, vendor store/product CRUD with atomic `reserved <= stock` restock check, admin store list/approve/suspend, 15/15 server tests passing
-- Open problems: `server/.env` still needs a live MongoDB replica set `MONGODB_URI` for running `npm run dev` / `npm run seed`
+- Current phase: 3 (complete — ready to commit and start phase 4)
+- Last done: added `/kiri` db path to `server/.env`, seeded `admin@kiri.local` into Atlas `kiri` db, built React Marketplace, `/s/:slug` Storefront, multi-store localStorage Cart, and Auth pages using `design.md` tokens; `lint`, `format:check`, and `vite build` pass
+- Open problems: none yet
