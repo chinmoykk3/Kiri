@@ -61,7 +61,12 @@ npm run dev       # http://localhost:5173
 
 ## Deploy on Vercel
 
-Kiri is configured for single-origin deployment on Vercel (React SPA + serverless Express API under `/api/*`, so `httpOnly` auth cookies work natively with no CORS mismatch).
+Kiri is configured as a **Vercel Services** project in [vercel.json](vercel.json) with two independently built services on one domain:
+
+- `client` (`client/`, Vite React SPA) — public at `/(.*)`
+- `server` (`server/`, Express API, entrypoint `src/app.js`) — public at `/api/(.*)`
+
+Because both share one origin, `httpOnly` auth cookies work natively with relative `/api/*` requests.
 
 1. Push the repository to GitHub (already linked to `origin`).
 2. Import `chinmoykk3/Kiri` in Vercel — it reads [vercel.json](vercel.json) automatically.
@@ -74,6 +79,7 @@ Kiri is configured for single-origin deployment on Vercel (React SPA + serverles
    - `CLIENT_URL` = `https://<your-project>.vercel.app`
 4. In **MongoDB Atlas → Network Access**, allow Vercel serverless IPs (`0.0.0.0/0` is standard for Vercel's dynamic IPs; keep a strong DB password).
 5. Run `npm run seed` once locally against the same `MONGODB_URI` if your admin account isn't seeded yet.
+6. Test both services together locally with `vercel dev`.
 
 > **Serverless note:** On Vercel, the 30-second background `setInterval` expiry job in `server/src/server.js` does not run between invocations; `expireReservations()` runs continuously only on a long-running Node host.
 
