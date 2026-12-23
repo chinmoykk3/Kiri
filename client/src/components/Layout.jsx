@@ -5,7 +5,7 @@ import { Button } from './ui/Button.jsx';
 
 export function Layout({ children }) {
   const { user, logout } = useAuth();
-  const { totalItems } = useCart();
+  const { totalItems, toast, dismissToast } = useCart();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -72,6 +72,39 @@ export function Layout({ children }) {
         <span className="mono-meta">kiri · {new Date().getFullYear()}</span>
         <span className="mono-meta">multi-vendor marketplace</span>
       </footer>
+
+      {toast && (
+        <div className="cart-toast" role="status" aria-live="polite" key={toast.id}>
+          <div className="cart-toast-body">
+            <span
+              className={`cart-toast-dot ${toast.status === 'max' ? 'cart-toast-dot--warn' : ''}`}
+              aria-hidden="true"
+            />
+            <div className="cart-toast-copy">
+              <p className="cart-toast-title">
+                {toast.status === 'max' ? 'Max available in cart' : 'Added to cart'}
+              </p>
+              <p className="mono-meta cart-toast-meta">
+                {toast.productName} · {toast.storeName}
+              </p>
+            </div>
+          </div>
+
+          <div className="cart-toast-actions">
+            <Link to="/cart" className="cart-toast-link mono-meta" onClick={dismissToast}>
+              View cart
+            </Link>
+            <button
+              type="button"
+              className="cart-toast-close"
+              aria-label="Dismiss notification"
+              onClick={dismissToast}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
