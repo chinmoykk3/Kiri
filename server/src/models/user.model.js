@@ -27,6 +27,11 @@ const userSchema = new mongoose.Schema(
       default: 'buyer',
       required: true,
     },
+    emailVerified: {
+      type: Boolean,
+      default: true,
+      required: true,
+    },
   },
   {
     timestamps: true,

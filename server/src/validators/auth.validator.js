@@ -11,3 +11,28 @@ export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
   password: z.string().min(1, 'Password is required.'),
 });
+
+const otpCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, 'Enter the 6-digit code.');
+
+export const verifyEmailSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
+  code: otpCodeSchema,
+});
+
+export const resendOtpSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
+  purpose: z.enum(['verify_email', 'reset_password']),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
+  code: otpCodeSchema,
+  newPassword: z.string().min(8, 'Password must be at least 8 characters.').max(128),
+});

@@ -9,6 +9,8 @@ import { OrdersPage } from './features/checkout/OrdersPage.jsx';
 import { OrderStatusPage } from './features/checkout/OrderStatusPage.jsx';
 import { LoginPage } from './features/auth/LoginPage.jsx';
 import { RegisterPage } from './features/auth/RegisterPage.jsx';
+import { VerifyEmailPage } from './features/auth/VerifyEmailPage.jsx';
+import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage.jsx';
 import { VendorDashboardPage } from './features/vendor/VendorDashboardPage.jsx';
 import { AdminDashboardPage } from './features/admin/AdminDashboardPage.jsx';
 
@@ -25,6 +27,8 @@ export default function App() {
             <Route path="/orders/:id" element={<OrderStatusPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/vendor" element={<VendorDashboardPage />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
           </Routes>

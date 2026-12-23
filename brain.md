@@ -62,5 +62,5 @@ A real provider in test mode, refunds, image uploads and vendor payouts.
 
 ## Status
 - Current phase: 7 (complete — all 5 Code0 activities logged and Heatmap ARIA fix applied)
-- Last done: completed all 5 Code0 reviews in VS Code, applied ObjectId lowercasing fix, added concurrent same-key idempotency test (31/31 passing), and fixed `Heatmap.jsx` screen-reader accessibility (`aria-hidden` + `.sr-only` list)
+- Last done: added Nodemailer + Gmail App Password email OTP verification (signup) and password reset with hashed 6-digit codes, TTL expiry, 60s cooldown, max 5 attempts, and `EMAIL_MODE=mock` fallback
 - Open problems: add screenshots/demo link to `README.md`, verify repo is public & pushed on GitHub, and review `server/` `npm audit` advisories before production

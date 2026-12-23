@@ -12,8 +12,9 @@ Small sellers get their own storefront without building a website. Buyers shop a
 - Signed, repeat-safe checkout webhooks
 - "Annual report" style statistics
 - INR (`₹`) pricing stored as integer paise
+- Email OTP verification (signup) and password reset via Nodemailer + Gmail App Password (`EMAIL_MODE=mock` fallback for local dev/tests)
 
-**Stack:** MongoDB (Mongoose), Express.js, React.js (Vite, React Router), Node.js, Zod, bcryptjs, jsonwebtoken, Vitest, Supertest, `mongodb-memory-server` (replica set), ESLint, Prettier
+**Stack:** MongoDB (Mongoose), Express.js, React.js (Vite, React Router), Node.js, Zod, bcryptjs, jsonwebtoken, Nodemailer, Vitest, Supertest, `mongodb-memory-server` (replica set), ESLint, Prettier
 
 ## Documentation
 
@@ -58,6 +59,13 @@ npm run dev       # http://localhost:5173
 | `PORT` | Server port (default `5000`) |
 | `CLIENT_URL` | Allowed CORS origin (e.g. `http://localhost:5173`) |
 | `NODE_ENV` | `development`, `test`, or `production` (controls `Secure` cookie flag) |
+| `EMAIL_MODE` | `smtp` (real Gmail OTP delivery) or `mock` (logs OTP to server console) |
+| `SMTP_HOST` | SMTP host (default `smtp.gmail.com`) |
+| `SMTP_PORT` | SMTP port (default `465`) |
+| `SMTP_SECURE` | `true` for port `465` SSL/TLS |
+| `SMTP_USER` | Gmail address sending OTP emails |
+| `SMTP_PASS` | 16-character Gmail **App Password** (not your normal Gmail password) |
+| `EMAIL_FROM` | Optional sender header (defaults to `Kiri <SMTP_USER>`) |
 
 ## Deploy on Vercel
 
@@ -102,14 +110,14 @@ _Add 4–5 screenshots (Marketplace, Cart, Order Status + mock payment, Vendor b
 
 ## Known limitations
 
-**Mocked scope:** Payments are simulated, `refund_required` is manual, product images are URLs only, and there is no email, shipping calculation, taxes, payouts, or password reset. (Store avatars use 30 built-in SVG options.)
+**Mocked scope:** Payments are simulated, `refund_required` is manual, product images are URLs only, and there is no shipping calculation, taxes, or payouts. (Store avatars use 30 built-in SVG options; email OTP verification and password reset use Nodemailer + Gmail App Password with `EMAIL_MODE=mock` fallback.)
 
 - Payments are simulated. No money moves.
 - `refund_required` orders are handled by hand.
 - Expired holds can take up to 30 extra seconds to release.
 - The expiry job (`setInterval`) is designed for a single long-running Node server (does not run continuously on Vercel serverless).
 - Product images are URLs only (store avatars have 30 built-in SVG choices).
-- No email, shipping calculation, taxes, payouts, or password reset.
+- No shipping calculation, taxes, or vendor payouts.
 - `npm audit` reports advisories in `server/` dependencies (review before any production deployment).
 - The `seed.js` script creates the admin account only; demo stores/products are created via the UI during the demo.
 

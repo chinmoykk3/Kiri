@@ -580,6 +580,28 @@ a {
   }
 }
 
+.otp-input {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+
+.verify-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-md);
+  background: var(--yellow);
+  color: var(--ink);
+  border: 1px solid var(--yellow);
+}
+
 .auth-title {
   font-size: 1.75rem;
   margin-top: 6px;

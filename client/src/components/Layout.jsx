@@ -66,7 +66,19 @@ export function Layout({ children }) {
         </div>
       </header>
 
-      <main className="container page-main">{children}</main>
+      <main className="container page-main">
+        {user && user.emailVerified === false && (
+          <div className="verify-banner" role="status">
+            <span className="mono-meta">
+              Please verify your email ({user.email}) with the 6-digit code we sent.
+            </span>
+            <Link to="/verify-email" className="inline-link mono-meta">
+              Verify now
+            </Link>
+          </div>
+        )}
+        {children}
+      </main>
 
       <footer className="container site-footer">
         <span className="mono-meta">kiri · {new Date().getFullYear()}</span>

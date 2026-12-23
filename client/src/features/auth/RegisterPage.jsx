@@ -16,8 +16,8 @@ export function RegisterPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await register(form);
-      navigate('/');
+      const user = await register(form);
+      navigate('/verify-email', { state: { email: user.email, otpSent: true } });
     } catch (err) {
       setError(err.message || 'Could not create account.');
     } finally {
