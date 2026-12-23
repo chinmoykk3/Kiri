@@ -102,18 +102,20 @@ _Add 4–5 screenshots (Marketplace, Cart, Order Status + mock payment, Vendor b
 
 ## Known limitations
 
+**Mocked scope:** Payments are simulated, `refund_required` is manual, product images are URLs only, and there is no email, shipping calculation, taxes, payouts, or password reset. (Store avatars use 30 built-in SVG options.)
+
 - Payments are simulated. No money moves.
 - `refund_required` orders are handled by hand.
 - Expired holds can take up to 30 extra seconds to release.
 - The expiry job (`setInterval`) is designed for a single long-running Node server (does not run continuously on Vercel serverless).
-- Product images are URLs only.
-- No email, shipping, taxes, payouts or password reset.
+- Product images are URLs only (store avatars have 30 built-in SVG choices).
+- No email, shipping calculation, taxes, payouts, or password reset.
 - `npm audit` reports advisories in `server/` dependencies (review before any production deployment).
 - The `seed.js` script creates the admin account only; demo stores/products are created via the UI during the demo.
 
 ## Code0 development log
 
-The prompts are ready to use. **Fill the last three columns after doing each activity**, with what really happened.
+Five activities completed using the Code0 VS Code extension (`frigga.code0`) and independently verified against the codebase, tests, and browser:
 
 | # | Activity and prompt | How it helped | What I verified | Outcome |
 | --- | --- | --- | --- | --- |
