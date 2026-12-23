@@ -29,18 +29,37 @@ export const objectIdParamSchema = z.object({
   id: z.string().regex(/^[a-fA-F0-9]{24}$/, 'Invalid ID.'),
 });
 
+const BUILTIN_AVATAR_RE = /^\/avatars\/avatar-(0[1-9]|[12][0-9]|30)\.svg$/;
+
+const avatarUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (val) => {
+      if (val === '' || BUILTIN_AVATAR_RE.test(val)) return true;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Choose a built-in avatar or provide an http/https URL.' }
+  );
+
 export const createStoreSchema = z.object({
   name: z.string().trim().min(2, 'Store name must be at least 2 characters.').max(80),
   slug: slugSchema,
   bio: z.string().trim().max(400).optional().default(''),
-  avatarUrl: httpUrlSchema.optional().default(''),
+  avatarUrl: avatarUrlSchema.optional().default(''),
 });
 
 export const updateStoreSchema = z
   .object({
     name: z.string().trim().min(2).max(80).optional(),
     bio: z.string().trim().max(400).optional(),
-    avatarUrl: httpUrlSchema.optional(),
+    avatarUrl: avatarUrlSchema.optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'Provide at least one field to update.',

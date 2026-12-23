@@ -13,6 +13,7 @@ import {
 import { Card } from '../../components/ui/Card.jsx';
 import { StatCard } from '../../components/ui/StatCard.jsx';
 import { Button } from '../../components/ui/Button.jsx';
+import { AvatarPicker } from '../../components/ui/AvatarPicker.jsx';
 import { Heatmap } from '../../components/charts/Heatmap.jsx';
 import { SegmentBar } from '../../components/charts/SegmentBar.jsx';
 import { formatPaise } from '../../utils/money.js';
@@ -28,7 +29,12 @@ export function VendorDashboardPage() {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
 
-  const [storeForm, setStoreForm] = useState({ name: '', slug: '', bio: '', avatarUrl: '' });
+  const [storeForm, setStoreForm] = useState({
+    name: '',
+    slug: '',
+    bio: '',
+    avatarUrl: '/avatars/avatar-01.svg',
+  });
   const [productForm, setProductForm] = useState({
     name: '',
     priceRupees: '',
@@ -171,7 +177,7 @@ export function VendorDashboardPage() {
 
   if (!store) {
     return (
-      <div className="auth-shell">
+      <div className="vendor-onboarding-shell">
         <Card className="stack-md">
           <div>
             <p className="section-label">Vendor onboarding</p>
@@ -209,16 +215,10 @@ export function VendorDashboardPage() {
                 onChange={(e) => setStoreForm({ ...storeForm, bio: e.target.value })}
               />
             </label>
-            <label className="field">
-              <span className="mono-meta">Avatar URL (optional)</span>
-              <input
-                type="url"
-                className="text-input"
-                placeholder="https://..."
-                value={storeForm.avatarUrl}
-                onChange={(e) => setStoreForm({ ...storeForm, avatarUrl: e.target.value })}
-              />
-            </label>
+            <AvatarPicker
+              value={storeForm.avatarUrl}
+              onChange={(avatarUrl) => setStoreForm({ ...storeForm, avatarUrl })}
+            />
             <Button type="submit">Create store</Button>
           </form>
         </Card>

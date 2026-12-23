@@ -236,7 +236,18 @@ describe('Stores & products (Phase 2)', () => {
     });
     expect(badAvatar.status).toBe(400);
 
-    await vendor.post('/api/vendor/store').send({ name: 'Good Store', slug: 'good-store' });
+    const badRelativeAvatar = await vendor.post('/api/vendor/store').send({
+      name: 'Bad Rel Store',
+      slug: 'bad-rel-store',
+      avatarUrl: '/avatars/evil.svg',
+    });
+    expect(badRelativeAvatar.status).toBe(400);
+
+    await vendor.post('/api/vendor/store').send({
+      name: 'Good Store',
+      slug: 'good-store',
+      avatarUrl: '/avatars/avatar-12.svg',
+    });
 
     const badPrice = await vendor.post('/api/vendor/products').send({
       name: 'Float Price Item',
