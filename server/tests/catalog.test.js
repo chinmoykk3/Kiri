@@ -249,6 +249,19 @@ describe('Stores & products (Phase 2)', () => {
       avatarUrl: '/avatars/avatar-12.svg',
     });
 
+    const badBanner = await vendor.patch('/api/vendor/store').send({
+      bannerUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+    });
+    expect(badBanner.status).toBe(400);
+
+    const savedBanners = await vendor.patch('/api/vendor/store').send({
+      bannerUrl: 'https://example.com/bg-banner.jpg',
+      adBannerUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
+    });
+    expect(savedBanners.status).toBe(200);
+    expect(savedBanners.body.store.bannerUrl).toBe('https://example.com/bg-banner.jpg');
+    expect(savedBanners.body.store.adBannerUrl).toBe('data:image/jpeg;base64,/9j/4AAQSkZJRg==');
+
     const badPrice = await vendor.post('/api/vendor/products').send({
       name: 'Float Price Item',
       pricePaise: 99.5,

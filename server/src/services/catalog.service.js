@@ -17,6 +17,8 @@ export function toStoreDto(store) {
     slug: store.slug,
     bio: store.bio,
     avatarUrl: store.avatarUrl,
+    bannerUrl: store.bannerUrl || '',
+    adBannerUrl: store.adBannerUrl || '',
     status: store.status,
     createdAt: store.createdAt,
   };
@@ -132,7 +134,10 @@ export async function requireVendorStore(ownerId) {
   return store;
 }
 
-export async function createVendorStore(ownerId, { name, slug, bio, avatarUrl }) {
+export async function createVendorStore(
+  ownerId,
+  { name, slug, bio, avatarUrl, bannerUrl = '', adBannerUrl = '' }
+) {
   const existingOwnerStore = await Store.findOne({ ownerId }).lean();
   if (existingOwnerStore) {
     throw new AppError(409, 'STORE_EXISTS', 'You already have a store.');
@@ -145,6 +150,8 @@ export async function createVendorStore(ownerId, { name, slug, bio, avatarUrl })
       slug,
       bio,
       avatarUrl,
+      bannerUrl,
+      adBannerUrl,
       status: 'pending',
     });
     return toStoreDto(store);

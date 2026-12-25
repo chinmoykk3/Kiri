@@ -34,6 +34,16 @@ const storeSchema = new mongoose.Schema(
       default: '',
       trim: true,
     },
+    bannerUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    adBannerUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     status: {
       type: String,
       enum: ['pending', 'approved', 'suspended'],

@@ -100,7 +100,13 @@ export function VendorDashboardPage() {
     avatarUrl: '/avatars/avatar-01.svg',
   });
   const [editingStore, setEditingStore] = useState(false);
-  const [storeEditForm, setStoreEditForm] = useState({ name: '', bio: '', avatarUrl: '' });
+  const [storeEditForm, setStoreEditForm] = useState({
+    name: '',
+    bio: '',
+    avatarUrl: '',
+    bannerUrl: '',
+    adBannerUrl: '',
+  });
 
   const [productForm, setProductForm] = useState(EMPTY_PRODUCT_FORM);
   const [editingProductId, setEditingProductId] = useState(null);
@@ -132,6 +138,8 @@ export function VendorDashboardPage() {
           name: storeRes.store.name,
           bio: storeRes.store.bio || '',
           avatarUrl: storeRes.store.avatarUrl || '',
+          bannerUrl: storeRes.store.bannerUrl || '',
+          adBannerUrl: storeRes.store.adBannerUrl || '',
         });
         const [statsRes, productsRes, ordersRes] = await Promise.all([
           getMyStats(),
@@ -200,6 +208,8 @@ export function VendorDashboardPage() {
         name: res.store.name,
         bio: res.store.bio || '',
         avatarUrl: res.store.avatarUrl || '',
+        bannerUrl: res.store.bannerUrl || '',
+        adBannerUrl: res.store.adBannerUrl || '',
       });
       setEditingStore(false);
       setNotice('Store profile updated.');
@@ -472,6 +482,24 @@ export function VendorDashboardPage() {
                 value={storeEditForm.avatarUrl}
                 onChange={(avatarUrl) => setStoreEditForm({ ...storeEditForm, avatarUrl })}
               />
+              <div className="vendor-form-grid">
+                <ProductImageInput
+                  label="Storefront background banner (optional)"
+                  hint="Shown behind your name and bio on /s/:slug (wide landscape works best)."
+                  maxDimension={1280}
+                  previewClassName="photo-preview--wide"
+                  value={storeEditForm.bannerUrl}
+                  onChange={(bannerUrl) => setStoreEditForm({ ...storeEditForm, bannerUrl })}
+                />
+                <ProductImageInput
+                  label="Marketplace advertisement banner (optional)"
+                  hint="Shown on your rotating slide in the Marketplace banner carousel."
+                  maxDimension={1280}
+                  previewClassName="photo-preview--wide"
+                  value={storeEditForm.adBannerUrl}
+                  onChange={(adBannerUrl) => setStoreEditForm({ ...storeEditForm, adBannerUrl })}
+                />
+              </div>
               <div className="actions-inline">
                 <Button type="submit" className="btn--sm">
                   Save profile

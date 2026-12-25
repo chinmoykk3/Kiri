@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { Button } from './Button.jsx';
 
-const MAX_DIMENSION = 800;
+const DEFAULT_MAX_DIMENSION = 800;
 const MAX_DATA_URL_LENGTH = 340_000;
 
-function compressImageToDataUrl(file) {
+function compressImageToDataUrl(file, maxDimension = DEFAULT_MAX_DIMENSION) {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
       reject(new Error('Upload a JPEG, PNG, WebP, or GIF photo.'));
@@ -17,7 +17,7 @@ function compressImageToDataUrl(file) {
       const img = new Image();
       img.onerror = () => reject(new Error('Selected file is not a valid image.'));
       img.onload = () => {
-        const scale = Math.min(1, MAX_DIMENSION / Math.max(img.width, img.height));
+        const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
         const width = Math.max(1, Math.round(img.width * scale));
         const height = Math.max(1, Math.round(img.height * scale));
         const canvas = document.createElement('canvas');
@@ -45,7 +45,14 @@ function compressImageToDataUrl(file) {
   });
 }
 
-export function ProductImageInput({ value, onChange }) {
+export function ProductImageInput({
+  value,
+  onChange,
+  label = 'Product photo (optional)',
+  hint,
+  maxDimension = DEFAULT_MAX_DIMENSION,
+  previewClassName = '',
+}) {
   const initialMode = value && value.startsWith('http') ? 'url' : 'upload';
   const [mode, setMode] = useState(initialMode);
   const [uploadError, setUploadError] = useState('');
@@ -58,7 +65,7 @@ export function ProductImageInput({ value, onChange }) {
     setUploadError('');
     setCompressing(true);
     try {
-      const dataUrl = await compressImageToDataUrl(file);
+      const dataUrl = await compressImageToDataUrl(file, maxDimension);
       onChange(dataUrl);
     } catch (err) {
       setUploadError(err.message || 'Could not process image.');
@@ -71,8 +78,8 @@ export function ProductImageInput({ value, onChange }) {
   return (
     <div className="photo-input-wrap">
       <div className="photo-input-top">
-        <span className="mono-meta">Product photo (optional)</span>
-        <div className="view-toggle" role="group" aria-label="Product photo source">
+        <span className="mono-meta">{label}</span>
+        <div className="view-toggle" role="group" aria-label={`${label} source`}>
           <button
             type="button"
             className={`view-toggle-btn mono-meta ${mode === 'upload' ? 'view-toggle-btn--active' : ''}`}
@@ -93,9 +100,9 @@ export function ProductImageInput({ value, onChange }) {
       </div>
 
       <div className="photo-input-row">
-        <div className="photo-preview">
+        <div className={`photo-preview ${previewClassName}`.trim()}>
           {value ? (
-            <img src={value} alt="Product preview" className="product-img" />
+            <img src={value} alt="Preview" className="product-img" />
           ) : (
             <span className="mono-meta product-placeholder">NO PHOTO</span>
           )}
@@ -139,9 +146,10 @@ export function ProductImageInput({ value, onChange }) {
             />
           )}
           <span className="mono-meta muted-copy">
-            {mode === 'upload'
-              ? 'JPEG, PNG, WebP, or GIF — auto-resized to fit cleanly.'
-              : 'Paste any direct https:// image URL.'}
+            {hint ||
+              (mode === 'upload'
+                ? 'JPEG, PNG, WebP, or GIF — auto-resized to fit cleanly.'
+                : 'Paste any direct https:// image URL.')}
           </span>
           {uploadError && <span className="form-error">{uploadError}</span>}
         </div>

@@ -64,11 +64,23 @@ export function StorefrontPage() {
   }
 
   const { store, products } = state;
+  const hasBanner = Boolean(store.bannerUrl);
+  const coverStyle = hasBanner
+    ? {
+        backgroundImage: `linear-gradient(95deg, rgb(23 25 24 / 0.86) 0%, rgb(23 25 24 / 0.55) 60%, rgb(23 25 24 / 0.3) 100%), url("${store.bannerUrl}")`,
+      }
+    : undefined;
 
   return (
     <div className="stack-xl">
-      <section className="storefront-hero">
-        <Link to="/" className="mono-meta inline-link">
+      <section
+        className={`storefront-hero ${hasBanner ? 'storefront-cover' : ''}`}
+        style={coverStyle}
+      >
+        <Link
+          to="/"
+          className={`mono-meta inline-link ${hasBanner ? 'storefront-cover-link' : ''}`}
+        >
           ← All stores
         </Link>
         <div className="store-identity store-identity--lg">
@@ -82,7 +94,9 @@ export function StorefrontPage() {
           <div>
             <p className="section-label">@{store.slug}</p>
             <h1 className="headline">{store.name}</h1>
-            {store.bio && <p className="hero-copy">{store.bio}</p>}
+            {store.bio && (
+              <p className={hasBanner ? 'storefront-cover-copy' : 'hero-copy'}>{store.bio}</p>
+            )}
           </div>
         </div>
       </section>

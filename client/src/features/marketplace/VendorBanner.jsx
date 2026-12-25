@@ -15,6 +15,7 @@ export function VendorBanner({ stores = [] }) {
         subtitle: store.bio || `Browse products from @${store.slug} on Kiri.`,
         handle: `@${store.slug}`,
         avatarUrl: store.avatarUrl,
+        adBannerUrl: store.adBannerUrl || '',
         initial: store.name.slice(0, 1).toUpperCase(),
         ctaLabel: 'Visit stall',
         ctaTo: `/s/${store.slug}`,
@@ -90,11 +91,18 @@ export function VendorBanner({ stores = [] }) {
     setIndex((prev) => (prev + 1) % slides.length);
   }
 
-  const isDark = current.variant === 'dark';
+  const hasImage = Boolean(current.adBannerUrl);
+  const isDark = current.variant === 'dark' || hasImage;
+  const bannerStyle = hasImage
+    ? {
+        backgroundImage: `linear-gradient(95deg, rgb(23 25 24 / 0.86) 0%, rgb(23 25 24 / 0.56) 55%, rgb(23 25 24 / 0.35) 100%), url("${current.adBannerUrl}")`,
+      }
+    : undefined;
 
   return (
     <section
-      className={`vendor-banner vendor-banner--${current.variant}`}
+      className={`vendor-banner vendor-banner--${current.variant} ${hasImage ? 'vendor-banner--has-image' : ''}`}
+      style={bannerStyle}
       aria-roledescription="carousel"
       aria-label="Vendor highlights"
       onMouseEnter={() => setPaused(true)}

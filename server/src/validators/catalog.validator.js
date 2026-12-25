@@ -31,30 +31,9 @@ const avatarUrlSchema = z
     { message: 'Choose a built-in avatar or provide an http/https URL.' }
   );
 
-export const createStoreSchema = z.object({
-  name: z.string().trim().min(2, 'Store name must be at least 2 characters.').max(80),
-  slug: slugSchema,
-  bio: z.string().trim().max(400).optional().default(''),
-  avatarUrl: avatarUrlSchema.optional().default(''),
-});
-
-export const updateStoreSchema = z
-  .object({
-    name: z.string().trim().min(2).max(80).optional(),
-    bio: z.string().trim().max(400).optional(),
-    avatarUrl: avatarUrlSchema.optional(),
-  })
-  .refine((data) => Object.keys(data).length > 0, {
-    message: 'Provide at least one field to update.',
-  });
-
-export const adminStoreStatusSchema = z.object({
-  status: z.enum(['approved', 'suspended']),
-});
-
 const SAFE_IMAGE_DATA_URL_RE = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 
-const productImageSchema = z
+const imageUrlOrDataSchema = z
   .string()
   .trim()
   .max(350_000, 'Uploaded image is too large (max ~250 KB after compression).')
@@ -73,11 +52,36 @@ const productImageSchema = z
     { message: 'Provide an http/https image URL or upload a JPEG, PNG, WebP, or GIF image.' }
   );
 
+export const createStoreSchema = z.object({
+  name: z.string().trim().min(2, 'Store name must be at least 2 characters.').max(80),
+  slug: slugSchema,
+  bio: z.string().trim().max(400).optional().default(''),
+  avatarUrl: avatarUrlSchema.optional().default(''),
+  bannerUrl: imageUrlOrDataSchema.optional().default(''),
+  adBannerUrl: imageUrlOrDataSchema.optional().default(''),
+});
+
+export const updateStoreSchema = z
+  .object({
+    name: z.string().trim().min(2).max(80).optional(),
+    bio: z.string().trim().max(400).optional(),
+    avatarUrl: avatarUrlSchema.optional(),
+    bannerUrl: imageUrlOrDataSchema.optional(),
+    adBannerUrl: imageUrlOrDataSchema.optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'Provide at least one field to update.',
+  });
+
+export const adminStoreStatusSchema = z.object({
+  status: z.enum(['approved', 'suspended']),
+});
+
 export const createProductSchema = z.object({
   name: z.string().trim().min(2, 'Product name must be at least 2 characters.').max(120),
   pricePaise: z.number().int('Price must be integer paise.').positive('Price must be positive.'),
   stock: z.number().int('Stock must be an integer.').min(0, 'Stock cannot be negative.'),
-  imageUrl: productImageSchema.optional().default(''),
+  imageUrl: imageUrlOrDataSchema.optional().default(''),
   active: z.boolean().optional().default(true),
 });
 
@@ -86,7 +90,7 @@ export const updateProductSchema = z
     name: z.string().trim().min(2).max(120).optional(),
     pricePaise: z.number().int().positive().optional(),
     stock: z.number().int().min(0).optional(),
-    imageUrl: productImageSchema.optional(),
+    imageUrl: imageUrlOrDataSchema.optional(),
     active: z.boolean().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
