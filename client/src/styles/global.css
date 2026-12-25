@@ -605,6 +605,17 @@ a {
   gap: 4px;
 }
 
+.table-thumb--round {
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+
+.status-badge--refunded {
+  background: var(--grey);
+  border-color: var(--grey);
+}
+
 .status-badge--role-admin {
   background: var(--ink);
   border-color: var(--ink);

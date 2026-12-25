@@ -1,7 +1,7 @@
 # Kiri — Multi-Vendor Marketplace (MERN)
 
 <<<<<<< HEAD
-> **Status:** All phases (0–7) implemented and verified — 36/36 automated server tests passing, ESLint/Prettier/Vite build green, deployed on Vercel (`https://kiri-pi.vercel.app`), and all 5 Code0 activities logged below. Add screenshots or a short demo link before final submission.
+> **Status:** All phases (0–7) implemented and verified — 37/37 automated server tests passing, ESLint/Prettier/Vite build green, deployed on Vercel (`https://kiri-pi.vercel.app`), and all 5 Code0 activities logged below. Add screenshots or a short demo link before final submission.
 =======
 
 >>>>>>> b59ec3c175f063804531ecbe1deeed4de4916a0d
@@ -115,7 +115,7 @@ _Add 4–5 screenshots (Marketplace, Cart, Order Status + mock payment, Vendor b
 ## Testing
 
 - `npm run lint` and `npm run format:check` (from repo root) verify code style and formatting.
-- `cd server && npm test`. The 21 test cases are listed in `plan.md` (all passing across 8 test files / 36 tests using `mongodb-memory-server` replica set).
+- `cd server && npm test`. The 21 test cases are listed in `plan.md` (all passing across 8 test files / 37 tests using `mongodb-memory-server` replica set).
 
 ## Known limitations
 

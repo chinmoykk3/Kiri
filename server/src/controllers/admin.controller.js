@@ -3,8 +3,11 @@ import { getAdminStats } from '../services/dashboard.service.js';
 import {
   deleteProductAsAdmin,
   deleteUserAsAdmin,
+  listAllOrders,
   listAllProducts,
   listAllUsers,
+  markOrderRefunded,
+  setProductActiveAsAdmin,
 } from '../services/admin.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -41,4 +44,19 @@ export const getProducts = asyncHandler(async (_req, res) => {
 export const removeProduct = asyncHandler(async (req, res) => {
   const result = await deleteProductAsAdmin(req.params.id);
   res.json(result);
+});
+
+export const patchProductActive = asyncHandler(async (req, res) => {
+  const product = await setProductActiveAsAdmin(req.params.id, req.body.active);
+  res.json({ product });
+});
+
+export const getOrders = asyncHandler(async (_req, res) => {
+  const orders = await listAllOrders();
+  res.json({ orders });
+});
+
+export const refundOrder = asyncHandler(async (req, res) => {
+  const order = await markOrderRefunded(req.params.id);
+  res.json({ order });
 });

@@ -136,4 +136,78 @@ describe('Admin moderation: delete users & products', () => {
     expect(await Store.findById(store._id)).toBeNull();
     expect(await Product.findById(prod._id)).toBeNull();
   });
+
+  it('hides/shows products and marks refund_required orders as refunded', async () => {
+    const app = createApp();
+    const { agent: admin } = await createAdminAgent(app);
+    const { user: buyer } = await registerAgent(app, 'Buyer', 'refb@ex.com', 'buyer');
+    const { user: vendor } = await registerAgent(app, 'Vendor', 'refv@ex.com', 'vendor');
+    const store = await Store.create({
+      ownerId: vendor.id,
+      name: 'Ref Store',
+      slug: 'ref-store',
+      status: 'approved',
+    });
+    const prod = await Product.create({
+      storeId: store._id,
+      name: 'Ref Item',
+      pricePaise: 25000,
+      stock: 4,
+      reserved: 0,
+      active: true,
+    });
+
+    const hidden = await admin.patch(`/api/admin/products/${prod._id}`).send({ active: false });
+    expect(hidden.status).toBe(200);
+    expect(hidden.body.product.active).toBe(false);
+
+    const paidOrder = await Order.create({
+      buyerId: buyer.id,
+      items: [
+        {
+          productId: prod._id,
+          storeId: store._id,
+          name: 'Ref Item',
+          pricePaise: 25000,
+          qty: 1,
+          fulfilment: 'pending',
+        },
+      ],
+      totalPaise: 25000,
+      status: 'paid',
+      expiresAt: new Date(Date.now() + 600_000),
+      idempotencyKey: 'adm-paid-key',
+      requestHash: 'h1',
+    });
+    const refOrder = await Order.create({
+      buyerId: buyer.id,
+      items: [
+        {
+          productId: prod._id,
+          storeId: store._id,
+          name: 'Ref Item',
+          pricePaise: 25000,
+          qty: 1,
+          fulfilment: 'pending',
+        },
+      ],
+      totalPaise: 25000,
+      status: 'refund_required',
+      expiresAt: new Date(Date.now() - 60_000),
+      idempotencyKey: 'adm-ref-key',
+      requestHash: 'h2',
+    });
+
+    const list = await admin.get('/api/admin/orders');
+    expect(list.status).toBe(200);
+    expect(list.body.orders).toHaveLength(2);
+
+    const badRefund = await admin.patch(`/api/admin/orders/${paidOrder._id}/refund`);
+    expect(badRefund.status).toBe(409);
+    expect(badRefund.body.error.code).toBe('ORDER_NOT_REFUNDABLE');
+
+    const okRefund = await admin.patch(`/api/admin/orders/${refOrder._id}/refund`);
+    expect(okRefund.status).toBe(200);
+    expect(okRefund.body.order.status).toBe('refunded');
+  });
 });

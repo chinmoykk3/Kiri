@@ -34,3 +34,20 @@ export function deleteAdminProduct(id) {
     method: 'DELETE',
   });
 }
+
+export function setAdminProductActive(id, active) {
+  return apiFetch(`/api/admin/products/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ active }),
+  });
+}
+
+export function getAdminOrders() {
+  return apiFetch('/api/admin/orders');
+}
+
+export function markAdminOrderRefunded(id) {
+  return apiFetch(`/api/admin/orders/${encodeURIComponent(id)}/refund`, {
+    method: 'PATCH',
+  });
+}

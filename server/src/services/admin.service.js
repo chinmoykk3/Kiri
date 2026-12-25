@@ -68,6 +68,98 @@ export async function deleteProductAsAdmin(productId) {
   return { id: deleted._id.toString(), deleted: true };
 }
 
+export async function setProductActiveAsAdmin(productId, active) {
+  const updated = await Product.findByIdAndUpdate(
+    productId,
+    { $set: { active } },
+    { returnDocument: 'after', runValidators: true }
+  ).lean();
+
+  if (!updated) {
+    throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+  }
+
+  const store = await Store.findById(updated.storeId).select('name slug status').lean();
+  const storeMap = store
+    ? new Map([
+        [
+          store._id.toString(),
+          { id: store._id.toString(), name: store.name, slug: store.slug, status: store.status },
+        ],
+      ])
+    : null;
+
+  return toProductDto(updated, storeMap);
+}
+
+export async function listAllOrders() {
+  const orders = await Order.find()
+    .populate('buyerId', 'name email')
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .lean();
+
+  return orders.map((order) => ({
+    id: order._id.toString(),
+    buyer: order.buyerId
+      ? {
+          id: order.buyerId._id.toString(),
+          name: order.buyerId.name,
+          email: order.buyerId.email,
+        }
+      : null,
+    status: order.status,
+    totalPaise: order.totalPaise,
+    itemCount: order.items.reduce((sum, item) => sum + item.qty, 0),
+    storeCount: new Set(order.items.map((item) => item.storeId.toString())).size,
+    items: order.items.map((item) => `${item.name} × ${item.qty}`),
+    createdAt: order.createdAt,
+    paidAt: order.paidAt ?? null,
+    refundedAt: order.refundedAt ?? null,
+  }));
+}
+
+export async function markOrderRefunded(orderId) {
+  const updated = await Order.findOneAndUpdate(
+    { _id: orderId, status: 'refund_required' },
+    { $set: { status: 'refunded', refundedAt: new Date() } },
+    { returnDocument: 'after' }
+  )
+    .populate('buyerId', 'name email')
+    .lean();
+
+  if (!updated) {
+    const existing = await Order.findById(orderId).select('status').lean();
+    if (existing) {
+      throw new AppError(
+        409,
+        'ORDER_NOT_REFUNDABLE',
+        'Only orders marked refund_required can be marked refunded.'
+      );
+    }
+    throw new AppError(404, 'ORDER_NOT_FOUND', 'Order not found.');
+  }
+
+  return {
+    id: updated._id.toString(),
+    buyer: updated.buyerId
+      ? {
+          id: updated.buyerId._id.toString(),
+          name: updated.buyerId.name,
+          email: updated.buyerId.email,
+        }
+      : null,
+    status: updated.status,
+    totalPaise: updated.totalPaise,
+    itemCount: updated.items.reduce((sum, item) => sum + item.qty, 0),
+    storeCount: new Set(updated.items.map((item) => item.storeId.toString())).size,
+    items: updated.items.map((item) => `${item.name} × ${item.qty}`),
+    createdAt: updated.createdAt,
+    paidAt: updated.paidAt ?? null,
+    refundedAt: updated.refundedAt ?? null,
+  };
+}
+
 export async function deleteUserAsAdmin(targetUserId, actingAdminId) {
   if (targetUserId === actingAdminId.toString()) {
     throw new AppError(409, 'CANNOT_DELETE_SELF', 'You cannot delete your own admin account.');

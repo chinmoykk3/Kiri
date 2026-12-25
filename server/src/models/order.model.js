@@ -70,7 +70,7 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['pending', 'paid', 'failed', 'expired', 'refund_required'],
+      enum: ['pending', 'paid', 'failed', 'expired', 'refund_required', 'refunded'],
       default: 'pending',
       required: true,
     },
@@ -83,6 +83,10 @@ const orderSchema = new mongoose.Schema(
       default: null,
     },
     expiredAt: {
+      type: Date,
+      default: null,
+    },
+    refundedAt: {
       type: Date,
       default: null,
     },
