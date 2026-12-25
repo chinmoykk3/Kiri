@@ -1,6 +1,6 @@
 # Kiri — Multi-Vendor Marketplace (MERN)
 
-> **Status:** All phases (0–7) implemented and verified — 31/31 automated server tests passing, ESLint/Prettier/Vite build green, and all 5 Code0 activities logged below. Add screenshots or a short demo link before final submission.
+> **Status:** All phases (0–7) implemented and verified — 36/36 automated server tests passing, ESLint/Prettier/Vite build green, deployed on Vercel (`https://kiri-pi.vercel.app`), and all 5 Code0 activities logged below. Add screenshots or a short demo link before final submission.
 
 Small sellers get their own storefront without building a website. Buyers shop across stores with one cart, and stock is held during checkout so it cannot be oversold.
 
@@ -85,6 +85,11 @@ Because both share one origin, `httpOnly` auth cookies work natively with relati
    - `PAYMENTS_MODE` = `mock`
    - `RESERVATION_MINUTES` = `10`
    - `CLIENT_URL` = `https://<your-project>.vercel.app`
+   - `EMAIL_MODE` = `smtp` *(or `mock`)*
+   - `SMTP_HOST` = `smtp.gmail.com`
+   - `SMTP_PORT` = `465`
+   - `SMTP_SECURE` = `true`
+   - `SMTP_USER`, `SMTP_PASS` (Gmail App Password), `EMAIL_FROM`
 4. In **MongoDB Atlas → Network Access**, allow Vercel serverless IPs (`0.0.0.0/0` is standard for Vercel's dynamic IPs; keep a strong DB password).
 5. Run `npm run seed` once locally against the same `MONGODB_URI` if your admin account isn't seeded yet.
 6. Test both services together locally with `vercel dev`.
@@ -106,7 +111,7 @@ _Add 4–5 screenshots (Marketplace, Cart, Order Status + mock payment, Vendor b
 ## Testing
 
 - `npm run lint` and `npm run format:check` (from repo root) verify code style and formatting.
-- `cd server && npm test`. The 21 test cases are listed in `plan.md` (all passing across 6 test files / 31 tests using `mongodb-memory-server` replica set).
+- `cd server && npm test`. The 21 test cases are listed in `plan.md` (all passing across 8 test files / 36 tests using `mongodb-memory-server` replica set).
 
 ## Known limitations
 
@@ -132,7 +137,3 @@ Five activities completed using the Code0 VS Code extension (`frigga.code0`) and
 | 3 | **Database integration & testing:** "Explain how `server/tests/checkout.test.js` tests 10 parallel buyers for stock 1, and suggest one extra edge-case test we missed." | CodeZero accurately explained how the test uses 10 distinct buyers/idempotency keys with `Promise.all`, verifies 1× `201` + 9× `409 OUT_OF_STOCK` and 1 order/reservation, and suggested testing two *concurrent* requests from the same buyer sharing one `Idempotency-Key` (exercising the unique-index race path). | Added the concurrent same-buyer same-key test to `server/tests/checkout.test.js` and ran `cd server && npm test` (31/31 passing). | Confirmed and closed the concurrent-idempotency test gap (`[200, 201]`, same order ID, `reserved === 1`). |
 | 4 | **Debugging (real bug):** "Why did `POST /api/checkout` return 400 `Invalid request data.` when the cart had valid items and `client/src/api/client.js` spread `...options` after `headers`? Explain the exact root cause." | CodeZero identified the shallow object-spread overwrite: passing `{ headers: { 'Idempotency-Key': ... } }` replaced the default `headers` object, dropping `Content-Type: application/json`, so `express.json()` left `req.body` unparsed and Zod rejected before checkout logic ran. It also verified the current file already fixes this. | Inspected `client/src/api/client.js` (commit `7aa79f7`), confirmed `const { headers, ...rest } = options` now preserves `Content-Type: application/json`, and re-tested checkout from `/cart` in the browser plus `vite build`. | Root cause confirmed and resolved; `POST /api/checkout` now parses JSON with `Idempotency-Key` intact and creates orders properly. |
 | 5 | **Component & accessibility review:** "Review `client/src/components/charts/Heatmap.jsx` against `design.md` for mobile 375px layout, color levels, and accessibility. Suggest or apply one small improvement." | CodeZero verified the horizontal scroll (`min-width: 780px`) and 5 exact `design.md` color levels, and caught an ARIA flaw: `role="img"` on the grid flattens the container so screen readers ignore individual cell `aria-label`s. | Checked `Heatmap.jsx` and `global.css` directly; implemented CodeZero's fix (`aria-hidden="true"` on the visual grid + visually hidden `.sr-only` list of active date/count labels), then ran `lint`, `format:check`, and `vite build`. | Heatmap now stays responsive on `375px` mobile while exposing readable date/order counts to assistive technology. |
-
-Ways to verify: read the diff, run the tests, call the API yourself, inspect the documents in Atlas, and break the code on purpose to see the test fail.
-
-For activity 4, log a real bug. If a different one comes up, record that one.

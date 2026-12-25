@@ -1,4 +1,5 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthContext.jsx';
 import { useCart } from '../features/checkout/CartContext.jsx';
 import { Button } from './ui/Button.jsx';
@@ -7,6 +8,26 @@ export function Layout({ children }) {
   const { user, logout } = useAuth();
   const { totalItems, toast, dismissToast } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
+  const urlQuery = new URLSearchParams(location.search).get('q') || '';
+  const [searchText, setSearchText] = useState(urlQuery);
+
+  useEffect(() => {
+    setSearchText(urlQuery);
+  }, [urlQuery]);
+
+  function handleSearchSubmit(e) {
+    e.preventDefault();
+    const trimmed = searchText.trim();
+    navigate(trimmed ? `/?q=${encodeURIComponent(trimmed)}` : '/');
+  }
+
+  function handleClearSearch() {
+    setSearchText('');
+    if (location.pathname === '/' && urlQuery) {
+      navigate('/');
+    }
+  }
 
   async function handleLogout() {
     await logout();
@@ -20,6 +41,30 @@ export function Layout({ children }) {
           <Link to="/" className="brand-mark">
             kiri
           </Link>
+
+          <form className="header-search" onSubmit={handleSearchSubmit} role="search">
+            <input
+              type="search"
+              className="header-search-input"
+              placeholder="Search products..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              aria-label="Search products"
+            />
+            {searchText && (
+              <button
+                type="button"
+                className="header-search-clear"
+                aria-label="Clear search"
+                onClick={handleClearSearch}
+              >
+                ×
+              </button>
+            )}
+            <Button type="submit" className="btn--sm">
+              Search
+            </Button>
+          </form>
 
           <nav className="site-nav" aria-label="Main navigation">
             <NavLink to="/" end className="nav-link">

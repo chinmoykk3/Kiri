@@ -1,20 +1,55 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { listStores } from '../../api/stores.js';
 import { listProducts } from '../../api/products.js';
 import { Card } from '../../components/ui/Card.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { ProductCard } from './ProductCard.jsx';
+import { VendorBanner } from './VendorBanner.jsx';
+import { formatPaise } from '../../utils/money.js';
+import { useCart } from '../checkout/CartContext.jsx';
+
+const VIEW_STORAGE_KEY = 'kiri_market_view';
+const VIEW_MODES = [
+  { id: 'grid', label: 'Grid' },
+  { id: 'compact', label: 'Compact' },
+  { id: 'list', label: 'List' },
+  { id: 'table', label: 'Table' },
+];
+
+function loadViewMode() {
+  try {
+    const saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
+    return VIEW_MODES.some((m) => m.id === saved) ? saved : 'grid';
+  } catch {
+    return 'grid';
+  }
+}
 
 export function MarketplacePage() {
+  const { addItem } = useCart();
+  const [searchParams] = useSearchParams();
+  const submittedQuery = (searchParams.get('q') || '').trim();
   const [stores, setStores] = useState([]);
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 0, total: 0 });
-  const [query, setQuery] = useState('');
-  const [submittedQuery, setSubmittedQuery] = useState('');
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState(loadViewMode);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    setPage(1);
+  }, [submittedQuery]);
+
+  function changeViewMode(mode) {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -40,46 +75,9 @@ export function MarketplacePage() {
     };
   }, [submittedQuery, page]);
 
-  function handleSearch(e) {
-    e.preventDefault();
-    setPage(1);
-    setSubmittedQuery(query.trim());
-  }
-
   return (
     <div className="stack-xl">
-      <section className="hero-block">
-        <p className="section-label">Marketplace</p>
-        <h1 className="headline">Independent stalls, one cart.</h1>
-        <p className="hero-copy">
-          Browse approved sellers and check out together. Stock is held for you during checkout so
-          items are never oversold.
-        </p>
-
-        <form className="search-row" onSubmit={handleSearch} role="search">
-          <input
-            type="search"
-            className="text-input"
-            placeholder="Search products across stores..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search products"
-          />
-          <Button type="submit">Search</Button>
-          {submittedQuery && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setQuery('');
-                setSubmittedQuery('');
-                setPage(1);
-              }}
-            >
-              Clear
-            </Button>
-          )}
-        </form>
-      </section>
+      <VendorBanner stores={stores} />
 
       {error && (
         <Card className="state-card">
@@ -138,6 +136,20 @@ export function MarketplacePage() {
             Products ({pagination.total})
             {submittedQuery ? ` · filtered by "${submittedQuery}"` : ''}
           </p>
+
+          <div className="view-toggle" role="group" aria-label="Product view mode">
+            {VIEW_MODES.map((mode) => (
+              <button
+                key={mode.id}
+                type="button"
+                className={`view-toggle-btn mono-meta ${viewMode === mode.id ? 'view-toggle-btn--active' : ''}`}
+                aria-pressed={viewMode === mode.id}
+                onClick={() => changeViewMode(mode.id)}
+              >
+                {mode.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {loading ? (
@@ -159,11 +171,121 @@ export function MarketplacePage() {
           </Card>
         ) : (
           <>
-            <div className="product-grid">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            {viewMode === 'grid' && (
+              <div className="product-grid">
+                {products.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+
+            {viewMode === 'compact' && (
+              <div className="product-grid product-grid--compact">
+                {products.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+
+            {viewMode === 'list' && (
+              <div className="product-list">
+                {products.map((product) => {
+                  const soldOut = product.available <= 0;
+                  return (
+                    <Card key={product.id} className="product-list-row">
+                      <div className="product-list-thumb">
+                        {product.imageUrl ? (
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className="product-img"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span className="mono-meta product-placeholder">—</span>
+                        )}
+                      </div>
+
+                      <div className="product-list-info">
+                        {product.store && (
+                          <Link
+                            to={`/s/${product.store.slug}`}
+                            className="mono-meta product-store-link"
+                          >
+                            @{product.store.slug}
+                          </Link>
+                        )}
+                        <h3 className="card-title">{product.name}</h3>
+                        <p className={`mono-meta ${soldOut ? 'stock-out' : 'stock-ok'}`}>
+                          {soldOut ? 'Out of stock' : `${product.available} available`}
+                        </p>
+                      </div>
+
+                      <p className="price-value">{formatPaise(product.pricePaise)}</p>
+
+                      <Button
+                        variant={soldOut ? 'outline' : 'primary'}
+                        disabled={soldOut || !product.store}
+                        onClick={() => addItem(product, product.store, 1)}
+                      >
+                        {soldOut ? 'Sold out' : 'Add to cart'}
+                      </Button>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+
+            {viewMode === 'table' && (
+              <Card className="stack-md">
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+                        <th>Store</th>
+                        <th>Availability</th>
+                        <th className="num">Price</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {products.map((product) => {
+                        const soldOut = product.available <= 0;
+                        return (
+                          <tr key={product.id}>
+                            <td>{product.name}</td>
+                            <td className="mono-meta">
+                              {product.store ? (
+                                <Link to={`/s/${product.store.slug}`} className="inline-link">
+                                  @{product.store.slug}
+                                </Link>
+                              ) : (
+                                '—'
+                              )}
+                            </td>
+                            <td className={`mono-meta ${soldOut ? 'stock-out' : 'stock-ok'}`}>
+                              {soldOut ? 'Out of stock' : `${product.available} left`}
+                            </td>
+                            <td className="num mono-meta">{formatPaise(product.pricePaise)}</td>
+                            <td>
+                              <Button
+                                className="btn--sm"
+                                variant={soldOut ? 'outline' : 'primary'}
+                                disabled={soldOut || !product.store}
+                                onClick={() => addItem(product, product.store, 1)}
+                              >
+                                {soldOut ? 'Sold out' : 'Add to cart'}
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            )}
 
             {pagination.totalPages > 1 && (
               <div className="pager-row">

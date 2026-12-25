@@ -14,3 +14,23 @@ export function setStoreStatus(id, status) {
     body: JSON.stringify({ status }),
   });
 }
+
+export function getAdminUsers() {
+  return apiFetch('/api/admin/users');
+}
+
+export function deleteAdminUser(id) {
+  return apiFetch(`/api/admin/users/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export function getAdminProducts() {
+  return apiFetch('/api/admin/products');
+}
+
+export function deleteAdminProduct(id) {
+  return apiFetch(`/api/admin/products/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}

@@ -17,4 +17,14 @@ router.patch(
   adminController.patchStoreStatus
 );
 
+router.get('/users', adminController.getUsers);
+router.delete('/users/:id', validate(objectIdParamSchema, 'params'), adminController.removeUser);
+
+router.get('/products', adminController.getProducts);
+router.delete(
+  '/products/:id',
+  validate(objectIdParamSchema, 'params'),
+  adminController.removeProduct
+);
+
 export default router;

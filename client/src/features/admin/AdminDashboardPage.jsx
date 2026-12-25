@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getAdminStats, getAdminStores, setStoreStatus } from '../../api/admin.js';
+import {
+  deleteAdminProduct,
+  deleteAdminUser,
+  getAdminProducts,
+  getAdminStats,
+  getAdminStores,
+  getAdminUsers,
+  setStoreStatus,
+} from '../../api/admin.js';
 import { Card } from '../../components/ui/Card.jsx';
 import { StatCard } from '../../components/ui/StatCard.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -13,15 +21,25 @@ export function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
   const [stores, setStores] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [products, setProducts] = useState([]);
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [statsRes, storesRes] = await Promise.all([getAdminStats(), getAdminStores()]);
+      const [statsRes, storesRes, usersRes, productsRes] = await Promise.all([
+        getAdminStats(),
+        getAdminStores(),
+        getAdminUsers(),
+        getAdminProducts(),
+      ]);
       setStats(statsRes);
       setStores(storesRes.stores || []);
+      setUsers(usersRes.users || []);
+      setProducts(productsRes.products || []);
     } catch (err) {
       setError(err.message || 'Could not load admin dashboard.');
     } finally {
@@ -40,11 +58,43 @@ export function AdminDashboardPage() {
 
   async function handleStatus(storeId, status) {
     setError(null);
+    setNotice(null);
     try {
       await setStoreStatus(storeId, status);
+      setNotice(`Store updated to ${status}.`);
       await loadAll();
     } catch (err) {
       setError(err.message || 'Could not update store status.');
+    }
+  }
+
+  async function handleDeleteProduct(product) {
+    if (!window.confirm(`Delete product "${product.name}"? This cannot be undone.`)) return;
+    setError(null);
+    setNotice(null);
+    try {
+      await deleteAdminProduct(product.id);
+      setNotice(`Deleted product "${product.name}".`);
+      await loadAll();
+    } catch (err) {
+      setError(err.message || 'Could not delete product.');
+    }
+  }
+
+  async function handleDeleteUser(target) {
+    const extra =
+      target.role === 'vendor' && target.store
+        ? ` This will also delete their store "${target.store.name}" and its products.`
+        : '';
+    if (!window.confirm(`Delete user "${target.email}"?${extra} This cannot be undone.`)) return;
+    setError(null);
+    setNotice(null);
+    try {
+      await deleteAdminUser(target.id);
+      setNotice(`Deleted user "${target.email}".`);
+      await loadAll();
+    } catch (err) {
+      setError(err.message || 'Could not delete user.');
     }
   }
 
@@ -72,6 +122,7 @@ export function AdminDashboardPage() {
         <p className="section-label">Admin Dashboard</p>
         <h1 className="headline">Platform overview.</h1>
         {error && <p className="form-error">{error}</p>}
+        {notice && <p className="mono-meta stock-ok">{notice}</p>}
       </section>
 
       {stats && (
@@ -173,6 +224,115 @@ export function AdminDashboardPage() {
                       </td>
                     </tr>
                   ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </section>
+
+      <section className="stack-md">
+        <p className="section-label">Products ({products.length})</p>
+        <Card className="stack-md">
+          {products.length === 0 ? (
+            <p className="muted-copy">No products have been created yet.</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Store</th>
+                    <th className="num">Price</th>
+                    <th className="num">Stock</th>
+                    <th className="num">Reserved</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map((product) => (
+                    <tr key={product.id}>
+                      <td>{product.name}</td>
+                      <td className="mono-meta">
+                        {product.store ? `@${product.store.slug}` : '—'}
+                      </td>
+                      <td className="num mono-meta">{formatPaise(product.pricePaise)}</td>
+                      <td className="num mono-meta">{product.stock}</td>
+                      <td className="num mono-meta">{product.reserved}</td>
+                      <td className="mono-meta">{product.active ? 'active' : 'hidden'}</td>
+                      <td>
+                        <Button
+                          variant="outline"
+                          className="btn--sm btn--danger"
+                          disabled={product.reserved > 0}
+                          title={
+                            product.reserved > 0
+                              ? 'Cannot delete while units are reserved'
+                              : 'Delete product'
+                          }
+                          onClick={() => handleDeleteProduct(product)}
+                        >
+                          Delete
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      </section>
+
+      <section className="stack-md">
+        <p className="section-label">Users ({users.length})</p>
+        <Card className="stack-md">
+          {users.length === 0 ? (
+            <p className="muted-copy">No users found.</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Verified</th>
+                    <th>Store</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((target) => {
+                    const locked = target.role === 'admin' || target.id === user.id;
+                    return (
+                      <tr key={target.id}>
+                        <td>{target.name}</td>
+                        <td className="mono-meta">{target.email}</td>
+                        <td>
+                          <span className={`status-badge status-badge--role-${target.role}`}>
+                            {target.role}
+                          </span>
+                        </td>
+                        <td className="mono-meta">{target.emailVerified ? 'yes' : 'no'}</td>
+                        <td className="mono-meta">
+                          {target.store ? `@${target.store.slug}` : '—'}
+                        </td>
+                        <td>
+                          <Button
+                            variant="outline"
+                            className="btn--sm btn--danger"
+                            disabled={locked}
+                            title={locked ? 'Admin accounts cannot be deleted' : 'Delete user'}
+                            onClick={() => handleDeleteUser(target)}
+                          >
+                            Delete
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
