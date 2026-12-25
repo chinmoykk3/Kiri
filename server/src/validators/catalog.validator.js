@@ -1,22 +1,5 @@
 import { z } from 'zod';
 
-const httpUrlSchema = z
-  .string()
-  .trim()
-  .max(500)
-  .refine(
-    (val) => {
-      if (val === '') return true;
-      try {
-        const parsed = new URL(val);
-        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-      } catch {
-        return false;
-      }
-    },
-    { message: 'URL must use http or https.' }
-  );
-
 export const slugSchema = z
   .string()
   .trim()
@@ -69,11 +52,32 @@ export const adminStoreStatusSchema = z.object({
   status: z.enum(['approved', 'suspended']),
 });
 
+const SAFE_IMAGE_DATA_URL_RE = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+
+const productImageSchema = z
+  .string()
+  .trim()
+  .max(350_000, 'Uploaded image is too large (max ~250 KB after compression).')
+  .refine(
+    (val) => {
+      if (val === '') return true;
+      if (SAFE_IMAGE_DATA_URL_RE.test(val)) return true;
+      if (val.length > 500) return false;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Provide an http/https image URL or upload a JPEG, PNG, WebP, or GIF image.' }
+  );
+
 export const createProductSchema = z.object({
   name: z.string().trim().min(2, 'Product name must be at least 2 characters.').max(120),
   pricePaise: z.number().int('Price must be integer paise.').positive('Price must be positive.'),
   stock: z.number().int('Stock must be an integer.').min(0, 'Stock cannot be negative.'),
-  imageUrl: httpUrlSchema.optional().default(''),
+  imageUrl: productImageSchema.optional().default(''),
   active: z.boolean().optional().default(true),
 });
 
@@ -82,7 +86,7 @@ export const updateProductSchema = z
     name: z.string().trim().min(2).max(120).optional(),
     pricePaise: z.number().int().positive().optional(),
     stock: z.number().int().min(0).optional(),
-    imageUrl: httpUrlSchema.optional(),
+    imageUrl: productImageSchema.optional(),
     active: z.boolean().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {

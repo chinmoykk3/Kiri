@@ -104,9 +104,6 @@ export function VendorBanner({ stores = [] }) {
     >
       <div className="vendor-banner-top">
         <span className="section-label">{current.eyebrow}</span>
-        <span className="mono-meta">
-          {String(safeIndex + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
-        </span>
       </div>
 
       <div className="vendor-banner-body">

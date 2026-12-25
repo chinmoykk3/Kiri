@@ -26,6 +26,11 @@ router.patch(
   validate(updateProductSchema),
   vendorController.updateMyProduct
 );
+router.delete(
+  '/products/:id',
+  validate(objectIdParamSchema, 'params'),
+  vendorController.deleteMyProduct
+);
 
 router.get('/orders', vendorController.getMyOrders);
 router.patch(

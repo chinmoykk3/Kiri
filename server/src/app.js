@@ -37,7 +37,7 @@ export function createApp() {
   // Mount payment webhook with raw body parser BEFORE express.json() so HMAC verifies exact bytes.
   app.use('/api/webhooks', express.raw({ type: 'application/json' }), webhookRouter);
 
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
   app.use('/api/health', healthRoutes);

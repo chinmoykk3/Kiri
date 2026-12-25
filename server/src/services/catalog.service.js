@@ -219,6 +219,26 @@ export async function updateVendorProduct(ownerId, productId, updates) {
   return toProductDto(updated);
 }
 
+export async function deleteVendorProduct(ownerId, productId) {
+  const store = await requireVendorStore(ownerId);
+  const baseFilter = { _id: productId, storeId: store._id };
+  const deleted = await Product.findOneAndDelete({ ...baseFilter, reserved: 0 }).lean();
+
+  if (!deleted) {
+    const existing = await Product.findOne(baseFilter).select('reserved name').lean();
+    if (existing) {
+      throw new AppError(
+        409,
+        'PRODUCT_RESERVED',
+        `Cannot delete "${existing.name}" while ${existing.reserved} unit(s) are reserved in active checkouts.`
+      );
+    }
+    throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found.');
+  }
+
+  return { id: deleted._id.toString(), deleted: true };
+}
+
 export async function listAllStores() {
   const stores = await Store.find()
     .populate('ownerId', 'name email')

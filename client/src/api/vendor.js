@@ -36,6 +36,12 @@ export function updateMyProduct(id, payload) {
   });
 }
 
+export function deleteMyProduct(id) {
+  return apiFetch(`/api/vendor/products/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
 export function getMyOrders() {
   return apiFetch('/api/vendor/orders');
 }

@@ -1,6 +1,7 @@
 import {
   createVendorProduct,
   createVendorStore,
+  deleteVendorProduct,
   getVendorStore,
   listVendorProducts,
   updateVendorProduct,
@@ -41,6 +42,11 @@ export const createMyProduct = asyncHandler(async (req, res) => {
 export const updateMyProduct = asyncHandler(async (req, res) => {
   const product = await updateVendorProduct(req.user._id, req.params.id, req.body);
   res.json({ product });
+});
+
+export const deleteMyProduct = asyncHandler(async (req, res) => {
+  const result = await deleteVendorProduct(req.user._id, req.params.id);
+  res.json(result);
 });
 
 export const getMyOrders = asyncHandler(async (req, res) => {

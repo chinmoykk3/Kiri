@@ -255,5 +255,31 @@ describe('Stores & products (Phase 2)', () => {
       stock: 1,
     });
     expect(badPrice.status).toBe(400);
+
+    const badSvgDataUrl = await vendor.post('/api/vendor/products').send({
+      name: 'Bad SVG',
+      pricePaise: 1000,
+      stock: 1,
+      imageUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+    });
+    expect(badSvgDataUrl.status).toBe(400);
+
+    const validUpload = await vendor.post('/api/vendor/products').send({
+      name: 'Uploaded Photo Item',
+      pricePaise: 15000,
+      stock: 2,
+      imageUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==',
+    });
+    expect(validUpload.status).toBe(201);
+
+    await Product.findByIdAndUpdate(validUpload.body.product.id, { $set: { reserved: 1 } });
+    const blockedDel = await vendor.delete(`/api/vendor/products/${validUpload.body.product.id}`);
+    expect(blockedDel.status).toBe(409);
+    expect(blockedDel.body.error.code).toBe('PRODUCT_RESERVED');
+
+    await Product.findByIdAndUpdate(validUpload.body.product.id, { $set: { reserved: 0 } });
+    const okDel = await vendor.delete(`/api/vendor/products/${validUpload.body.product.id}`);
+    expect(okDel.status).toBe(200);
+    expect(await Product.findById(validUpload.body.product.id)).toBeNull();
   });
 });
