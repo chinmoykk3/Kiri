@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { listStores } from '../../api/stores.js';
 import { listProducts } from '../../api/products.js';
@@ -37,6 +37,14 @@ export function MarketplacePage() {
   const [viewMode, setViewMode] = useState(loadViewMode);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const storesTrackRef = useRef(null);
+
+  function scrollStores(direction) {
+    const track = storesTrackRef.current;
+    if (!track) return;
+    const distance = Math.max(320, Math.round(track.clientWidth * 0.75));
+    track.scrollBy({ left: direction * distance, behavior: 'smooth' });
+  }
 
   useEffect(() => {
     setPage(1);
@@ -56,7 +64,7 @@ export function MarketplacePage() {
     setLoading(true);
     setError(null);
 
-    Promise.all([listStores(), listProducts({ q: submittedQuery, page, limit: 12 })])
+    Promise.all([listStores(), listProducts({ q: submittedQuery, page, limit: 30 })])
       .then(([storesData, productsData]) => {
         if (!active) return;
         setStores(storesData.stores || []);
@@ -89,12 +97,36 @@ export function MarketplacePage() {
       <section className="stack-md">
         <div className="section-header">
           <p className="section-label">Stores ({stores.length})</p>
+          {stores.length > 0 && (
+            <div className="vendor-banner-arrows">
+              <button
+                type="button"
+                className="banner-arrow"
+                aria-label="Scroll stores left"
+                onClick={() => scrollStores(-1)}
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="banner-arrow"
+                aria-label="Scroll stores right"
+                onClick={() => scrollStores(1)}
+              >
+                ›
+              </button>
+            </div>
+          )}
         </div>
 
         {loading ? (
-          <div className="store-grid">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="skeleton skeleton-store" aria-hidden="true" />
+          <div className="store-carousel">
+            {[1, 2, 3, 4].map((n) => (
+              <div
+                key={n}
+                className="skeleton skeleton-store store-carousel-item"
+                aria-hidden="true"
+              />
             ))}
           </div>
         ) : stores.length === 0 ? (
@@ -105,9 +137,18 @@ export function MarketplacePage() {
             </p>
           </Card>
         ) : (
-          <div className="store-grid">
+          <div
+            ref={storesTrackRef}
+            className="store-carousel"
+            role="region"
+            aria-label="Approved stores carousel"
+          >
             {stores.map((store) => (
-              <Link key={store.id} to={`/s/${store.slug}`} className="store-card-link">
+              <Link
+                key={store.id}
+                to={`/s/${store.slug}`}
+                className="store-card-link store-carousel-item"
+              >
                 <Card className="store-card">
                   <div className="store-identity">
                     <div className="avatar">
@@ -117,9 +158,9 @@ export function MarketplacePage() {
                         store.name.slice(0, 1).toUpperCase()
                       )}
                     </div>
-                    <div>
-                      <h2 className="card-title">{store.name}</h2>
-                      <p className="mono-meta">@{store.slug}</p>
+                    <div className="store-card-heading">
+                      <h2 className="card-title store-card-title">{store.name}</h2>
+                      <p className="mono-meta store-card-handle">@{store.slug}</p>
                     </div>
                   </div>
                   {store.bio && <p className="muted-copy store-bio">{store.bio}</p>}

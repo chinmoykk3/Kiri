@@ -1,0 +1,108 @@
+{
+  "shops": {
+    "shop-3-loom-clay": {
+      "bannerUrl": "https://images.unsplash.com/photo-1595351298020-038700609878?auto=format&fit=crop&w=1600&q=80",
+      "adBannerUrl": "https://images.unsplash.com/photo-1659367057365-7e62f61c2d3b?auto=format&fit=crop&w=1600&q=80",
+      "products": [
+        {
+          "name": "Speckled Stoneware Mug",
+          "imageUrl": "https://images.unsplash.com/photo-1551795210-e0f932ac3171?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Matte Terracotta Planter",
+          "imageUrl": "https://images.unsplash.com/photo-1787527975431-fcec3a0fcf1e?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Hand-Thrown Ramen Bowl",
+          "imageUrl": "https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Fluted Ceramic Vase",
+          "imageUrl": "https://images.unsplash.com/photo-1550054191-d9cc4b82bffc?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Espresso Cup Set",
+          "imageUrl": "https://images.unsplash.com/photo-1753069490860-be651b570239?auto=format&fit=crop&w=1000&q=80"
+        }
+      ]
+    },
+    "shop-4-brass-timber": {
+      "bannerUrl": "https://images.unsplash.com/photo-1519219788971-8d9797e0928e?auto=format&fit=crop&w=1600&q=80",
+      "adBannerUrl": "https://images.unsplash.com/photo-1769092992494-a9087da1ab93?auto=format&fit=crop&w=1600&q=80",
+      "products": [
+        {
+          "name": "Walnut Desk Lamp",
+          "imageUrl": "https://images.unsplash.com/photo-1569428047118-ae9338065103?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Brushed Brass Bookends",
+          "imageUrl": "https://images.unsplash.com/photo-1510172951991-856a654063f9?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Oak Valet Tray",
+          "imageUrl": "https://images.unsplash.com/photo-1617695615794-a5abcece0f48?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Minimal Wall Clock",
+          "imageUrl": "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Copper Incense Holder",
+          "imageUrl": "https://images.unsplash.com/photo-1541795083-1b160cf4f3d7?auto=format&fit=crop&w=1000&q=80"
+        }
+      ]
+    },
+    "shop-5-solis-textiles": {
+      "bannerUrl": "https://images.unsplash.com/photo-1671649791788-50c1bb5899bc?auto=format&fit=crop&w=1600&q=80",
+      "adBannerUrl": "https://images.unsplash.com/photo-1759738099669-d64b0656f6cf?auto=format&fit=crop&w=1600&q=80",
+      "products": [
+        {
+          "name": "Indigo Linen Tote",
+          "imageUrl": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Woven Cotton Throw",
+          "imageUrl": "https://images.unsplash.com/photo-1633175118641-6001540f5dc7?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Block-Print Cushion Cover",
+          "imageUrl": "https://images.unsplash.com/photo-1531877025030-f7696a50770f?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Handloom Table Runner",
+          "imageUrl": "https://images.unsplash.com/photo-1571172044752-1f601d2a04fc?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Organic Waffle Towel",
+          "imageUrl": "https://images.unsplash.com/photo-1638664111190-ddd953c906c9?auto=format&fit=crop&w=1000&q=80"
+        }
+      ]
+    },
+    "shop-6-ember-roasters": {
+      "bannerUrl": "https://images.unsplash.com/photo-1558618666-397fb0670f29?auto=format&fit=crop&w=1600&q=80",
+      "adBannerUrl": "https://images.unsplash.com/photo-1414808549009-35951c724e9f?auto=format&fit=crop&w=1600&q=80",
+      "products": [
+        {
+          "name": "Single-Origin Pour Over",
+          "imageUrl": "https://images.unsplash.com/photo-1517705008128-361805f42e86?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Cold Brew Carafe",
+          "imageUrl": "https://images.unsplash.com/photo-1558122104-355edad709f6?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Cast Iron Kettle",
+          "imageUrl": "https://images.unsplash.com/photo-1702850070693-519b55ed084c?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Walnut Coffee Scoop",
+          "imageUrl": "https://images.unsplash.com/photo-1550547660-5d719a574887?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          "name": "Matcha Whisk Kit",
+          "imageUrl": "https://images.unsplash.com/photo-1589698272390-0501a07619bb?auto=format&fit=crop&w=1000&q=80"
+        }
+      ]
+    }
+  }
+}
