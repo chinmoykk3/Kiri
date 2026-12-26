@@ -71,6 +71,14 @@
 - **Strict multi-store isolation:** Vendors only see and ship (`arrayFilters`) their own line items on mixed-store paid orders, with `vendorSubtotalPaise` scoped to their store.
 - **Zero-flash workflow:** Parallel `Promise.allSettled` initial load (1 round-trip) with in-place state updates and silent background stats refresh on save.
 
+### Offline Store Billing / POS (`/vendor/billing`)
+- **Walk-in counter billing:** Dedicated full-width POS register for vendors who also run physical stores—bill catalog items (DB-snapshotted prices) or quick custom walk-in charges.
+- **Shared inventory safety:** Atomic replica-set transaction deducts stock only from **unreserved** inventory (`$expr: stock - reserved >= qty`), guaranteeing walk-ins can never steal stock held by online buyers.
+- **Discounts, GST & cash change:** Flat INR discount, optional GST/tax (`0%`, `5%`, `12%`, `18%`), `Cash` / `UPI` / `Card` payment methods, and a live cash-received / change-due calculator.
+- **Idempotency & voiding:** Per-bill `Idempotency-Key` prevents duplicate deductions; voiding a bill (`PATCH /api/vendor/bills/:id/void`) marks it `void` and atomically restores catalog stock.
+- **Printable thermal receipts & history:** Clean `80mm` receipt modal (`@media print`), searchable/filterable bill history, payment-method summary KPIs, and CSV export.
+- **Unified revenue view:** Vendor dashboard displays combined revenue with an `Online · Offline (bills)` breakdown.
+
 ### Admin Dashboard (`/admin`)
 - **Platform bento overview:** Total revenue, orders, stores by status, `refund_required` counter, and top-5 `revenueByStore` segment bar, with a manual `Refresh data` button.
 - **Store moderation:** Search/filter stores and approve or suspend stalls.
@@ -104,7 +112,7 @@ flowchart LR
   Express --> MW["CORS, DB connect, raw/json parser, Zod, Auth"]
   MW --> Ctrl["Controllers"]
   Ctrl --> Svc["Services (Transactions, HMAC, OTP, Aggregations)"]
-  Svc --> DB[("MongoDB Replica Set (6 Collections)")]
+  Svc --> DB[("MongoDB Replica Set (7 Collections)")]
   Svc --> SMTP["Nodemailer (Gmail SMTP / Mock)"]
   Svc --> Google["Google OAuth Verify (google-auth-library)"]
   MockGW["Mock Gateway (/api/mock-gateway)"] -->|"Signed HMAC-SHA256"| Webhook["Webhook (/api/webhooks/payment)"]
@@ -143,7 +151,7 @@ Kiri/
 │       │   ├── auth/                 # Login, Register, VerifyEmail, ForgotPassword, Google button
 │       │   ├── marketplace/          # MarketplacePage, VendorBanner, StorefrontPage, ProductCard
 │       │   ├── checkout/             # CartContext, CartPage, OrdersPage, OrderStatusPage
-│       │   ├── vendor/               # VendorDashboardPage (onboarding, bento, CRUD, CSV)
+│       │   ├── vendor/               # VendorDashboardPage & VendorBillingPage (POS, receipts, CSV)
 │       │   └── admin/                # AdminDashboardPage (moderation, refunds, users, CSV)
 │       ├── styles/                   # tokens.css, global.css
 │       └── utils/                    # money.js (paise -> ₹ formatting)
@@ -156,8 +164,8 @@ Kiri/
     │   ├── data/seedPhotos.json      # Verified Unsplash photo manifest for seeding
     │   ├── jobs/expireReservations.js
     │   ├── middleware/               # auth.js, error.js, validate.js
-    │   ├── models/                   # user, store, product, order, webhookEvent, otpCode
-    │   ├── validators/               # Zod schemas (auth, catalog, checkout, payment)
+    │   ├── models/                   # user, store, product, order, invoice, webhookEvent, otpCode
+    │   ├── validators/               # Zod schemas (auth, catalog, checkout, payment, billing)
     │   ├── routes/                   # 8 routers mounted under /api/*
     │   ├── controllers/              # Thin HTTP handlers wrapped in asyncHandler
     │   ├── services/                 # Business logic & MongoDB transactions
@@ -165,14 +173,14 @@ Kiri/
     │   ├── seed.js                   # Seeds admin account
     │   ├── seedVendors.js            # Seeds Shop 3–20 with banners & 20 items each
     │   └── seedStoreItems.js         # Tops up all 20 stores to 30 items each (600 total)
-    └── tests/                        # 9 Vitest suites / 40 tests (in-memory replica set)
+    └── tests/                        # 10 Vitest suites / 45 tests (in-memory replica set)
 ```
 
 ---
 
 ## Data Model & Core Invariants
 
-Six MongoDB collections power Kiri:
+Seven MongoDB collections power Kiri:
 
 | Collection | Purpose & Key Indexes |
 | --- | --- |
@@ -182,6 +190,7 @@ Six MongoDB collections power Kiri:
 | `orders` | Multi-store orders with snapshotted `items[]` (including per-item `fulfilment: pending \| shipped`), `totalPaise`, `status` (`pending` \| `paid` \| `failed` \| `expired` \| `refund_required` \| `refunded`), `expiresAt`, `idempotencyKey`, `requestHash`. Indexes: unique `{ buyerId: 1, idempotencyKey: 1 }`, `{ status: 1, expiresAt: 1 }`, `{ 'items.storeId': 1 }`. |
 | `webhookevents` | Processed payment webhook receipts with unique `eventId` guaranteeing idempotent handling. |
 | `otpCodes` | Single-use HMAC-hashed OTPs (`verify_email`, `reset_password`) with unique `{ email: 1, purpose: 1 }` and Mongo TTL index on `expiresAt` (`expireAfterSeconds: 0`). |
+| `invoices` | Offline walk-in POS bills (`INV-YYYYMMDD-XXXXXX`) with catalog + custom items, integer paise subtotal/discount/tax/total, `cash \| upi \| card`, cash tendered/change, `status: paid \| void`, and partial-unique `{ storeId: 1, idempotencyKey: 1 }`. |
 
 **Core invariants enforced at the database/service layer:**
 1. `0 <= reserved <= stock` at all times.
@@ -221,7 +230,11 @@ All routes are mounted under `/api`. Protected routes rely on the `kiri_token` `
 | | `DELETE /api/vendor/products/:id` | `vendor` | Delete own product (blocks when `reserved > 0`) |
 | | `GET /api/vendor/orders` | `vendor` | List orders filtered strictly to vendor's own line items |
 | | `PATCH /api/vendor/orders/:id/ship` | `vendor` | Mark vendor's own items shipped on a `paid` order |
-| | `GET /api/vendor/stats` | `vendor` | Vendor bento metrics, 364-day heatmap, top-5 revenue |
+| | `GET /api/vendor/stats` | `vendor` | Vendor bento metrics, offline sales summary, 364-day heatmap, top-5 revenue |
+| | `GET /api/vendor/bills` | `vendor` | List offline POS bills with filters & Cash/UPI/Card summary |
+| | `GET /api/vendor/bills/:id` | `vendor` | Fetch a single offline bill (own store only) |
+| | `POST /api/vendor/bills` | `vendor` | Create walk-in POS bill (atomic unreserved stock deduction, `Idempotency-Key`) |
+| | `PATCH /api/vendor/bills/:id/void` | `vendor` | Void a paid bill and atomically restore catalog stock |
 | **Admin** | `GET /api/admin/stats` | `admin` | Platform totals, store counts, `refund_required`, top-5 stores |
 | | `GET /api/admin/stores` | `admin` | List all stores (`pending`, `approved`, `suspended`) |
 | | `PATCH /api/admin/stores/:id` | `admin` | Approve or suspend a store |
@@ -255,6 +268,7 @@ All routes are mounted under `/api`. Protected routes rely on the `kiri_token` `
 | `/verify-email` | `VerifyEmailPage` | OTP email verification + resend countdown |
 | `/forgot-password` | `ForgotPasswordPage` | Two-step OTP password reset |
 | `/vendor` | `VendorDashboardPage` | Store onboarding, bento analytics, catalog CRUD, order fulfillment |
+| `/vendor/billing` | `VendorBillingPage` | Offline store POS billing, printable receipts, bill history & CSV export |
 | `/admin` | `AdminDashboardPage` | Platform stats, store approvals, orders/refunds, product & user moderation |
 
 ---
@@ -412,7 +426,7 @@ cd client && npm run build
 cd server && npm test
 ```
 
-**Test suite summary — 9 files / 40 passing tests** (covering all 21 scenarios tracked in [plan.md](plan.md)):
+**Test suite summary — 10 files / 45 passing tests** (covering all 21 scenarios tracked in [plan.md](plan.md) plus offline billing):
 
 | Test File | Tests | Focus |
 | --- | --- | --- |
@@ -425,6 +439,7 @@ cd server && npm test
 | `tests/webhook.test.js` | 6 | HMAC verification, `paid`/`failed`, duplicate `eventId` no-op, late success → `refund_required`, late failure no-op |
 | `tests/dashboard.test.js` | 2 | Vendor multi-store line-item isolation, ship guard, stats aggregations |
 | `tests/adminModeration.test.js` | 3 | Admin user/product deletion safety guards & manual refund transition |
+| `tests/billing.test.js` | 5 | Offline POS bill tax/discount/change, reserved-stock guard, idempotency, void & restock, cross-vendor isolation |
 
 ---
 
@@ -480,6 +495,10 @@ Live deployment: **[https://kiri-pi.vercel.app](https://kiri-pi.vercel.app)**
 
 ![Vendor Dashboard](docs/screenshots/08-vendor-dashboard.jpg)
 
+**Offline Store Billing / POS (`/vendor/billing`)** — Walk-in billing terminal showing today/total offline sales, Cash/UPI/Card split, searchable in-stock product grid, custom item option, and sticky dark register panel with discount, GST, payment method, and change calculator.
+
+![Offline Store Billing POS](docs/screenshots/13-vendor-pos-billing.jpg)
+
 **Admin Dashboard (`/admin`)** — Platform KPIs, `Revenue by Store` segment bar, `1 refund due` indicator, and searchable/filterable Store Approvals table.
 
 ![Admin Dashboard](docs/screenshots/09-admin-dashboard.jpg)
@@ -498,7 +517,7 @@ Live deployment: **[https://kiri-pi.vercel.app](https://kiri-pi.vercel.app)**
 - **Manual refunds:** `refund_required` orders (e.g., late payment success after expiry) are flagged and transitioned manually by an admin.
 - **Image storage:** Store avatars use 30 built-in SVG files. Product and banner images accept external `http:`/`https:` URLs **or** client-side canvas-compressed raster uploads stored as base64 data URLs (max ~250 KB after compression / 350k chars)—there is no external object storage/CDN (e.g., S3/Cloudinary) yet. Base64 banners on a couple of manually edited stalls account for most of the remaining `GET /api/stores` payload.
 - **Expiry scheduler on serverless:** The 30-second `setInterval` job releases expired holds on a single long-running Node host (with up to ~30s extra latency) and does not run continuously between Vercel serverless invocations.
-- **E-commerce scope:** Shipping rate calculation, taxes/GST invoices, and vendor payouts are intentionally out of scope.
+- **E-commerce scope:** Shipping rate calculation, online-order GST invoicing, and vendor payouts are intentionally out of scope. *(Offline walk-in POS bills support optional GST rates and printable receipts.)*
 - **Security audit:** Run `npm audit` in `server/` and review advisories before deploying for real commercial traffic.
 - **Google OAuth consent screen:** External users require the Google Cloud OAuth consent screen to be published (while in testing mode, only listed test users can sign in).
 
@@ -516,7 +535,7 @@ Five specific tasks completed using Code0:
 | --- | --- | --- | --- | --- |
 | 1 | **Understanding:** "Trace a login request from the React form to MongoDB and list every file and middleware it passes through." | CodeZero mapped the full path across client (`main.jsx` → `App.jsx` → `Layout.jsx` → `LoginPage.jsx` → `AuthContext.jsx` → `api/auth.js` → `api/client.js` → `vite.config.js` proxy) and server (`app.js` → `auth.routes.js` → `validate.js`/`auth.validator.js` → `auth.controller.js`/`asyncHandler.js` → `auth.service.js` → `user.model.js`), distinguishing global middleware (`cors`, `express.json()`, `cookieParser()`) from route-level `validate(loginSchema)`, startup DB setup (`server.js`/`db.js`), and error handling (`error.js`). | Cross-checked each listed file and middleware order: confirmed `requireAuth` is not on `POST /login`, `express.raw()` only matches `/api/webhooks`, and `auth.service.js` explicitly calls `.select('+passwordHash')` before `bcrypt.compare`. | Trace matched the actual implementation with no missing or hallucinated files; confirmed clear separation between layers and the separate mount-time `/api/auth/me` request. |
 | 2 | **API & concurrency review:** "Review `server/src/services/checkout.service.js` and `server/src/services/payment.service.js` against `architecture.md` sections 5–7. Identify any edge cases or race conditions." | CodeZero flagged 3 real edge cases: (1) late `payment.succeeded` can transition an overdue `pending` order to `paid` before the 30s expiry job marks it `expired`; (2) `checkout.validator.js` accepts uppercase ObjectIds while `canonicalizeItems()` hashes raw strings without lowercasing, risking `409 IDEMPOTENCY_MISMATCH`; (3) store suspension can commit concurrently between checkout's snapshot read of `store.status` and commit. | Read `payment.service.js` lines 65–105, `checkout.service.js` lines 10–125, and `checkout.validator.js` lines 1–15 directly; updated replay test to send uppercase `productId`. | Confirmed all 3 findings (no overselling risk for #1 since stock stays held until expiry). Fixed #2 by lowercasing `productId` in both validator and `canonicalizeItems()`; documented #1/#3 trade-offs. |
-| 3 | **Database integration & testing:** "Explain how `server/tests/checkout.test.js` tests 10 parallel buyers for stock 1, and suggest one extra edge-case test we missed." | CodeZero accurately explained how the test uses 10 distinct buyers/idempotency keys with `Promise.all`, verifies 1× `201` + 9× `409 OUT_OF_STOCK` and 1 order/reservation, and suggested testing two *concurrent* requests from the same buyer sharing one `Idempotency-Key` (exercising the unique-index race path). | Added the concurrent same-buyer same-key test to `server/tests/checkout.test.js` and ran `cd server && npm test` (31/31 passing at that milestone; suite now has 40/40 passing tests across 9 files). | Confirmed and closed the concurrent-idempotency test gap (`[200, 201]`, same order ID, `reserved === 1`). |
+| 3 | **Database integration & testing:** "Explain how `server/tests/checkout.test.js` tests 10 parallel buyers for stock 1, and suggest one extra edge-case test we missed." | CodeZero accurately explained how the test uses 10 distinct buyers/idempotency keys with `Promise.all`, verifies 1× `201` + 9× `409 OUT_OF_STOCK` and 1 order/reservation, and suggested testing two *concurrent* requests from the same buyer sharing one `Idempotency-Key` (exercising the unique-index race path). | Added the concurrent same-buyer same-key test to `server/tests/checkout.test.js` and ran `cd server && npm test` (31/31 passing at that milestone; suite now has 45/45 passing tests across 10 files). | Confirmed and closed the concurrent-idempotency test gap (`[200, 201]`, same order ID, `reserved === 1`). |
 | 4 | **Debugging (real bug):** "Why did `POST /api/checkout` return 400 `Invalid request data.` when the cart had valid items and `client/src/api/client.js` spread `...options` after `headers`? Explain the exact root cause." | CodeZero identified the shallow object-spread overwrite: passing `{ headers: { 'Idempotency-Key': ... } }` replaced the default `headers` object, dropping `Content-Type: application/json`, so `express.json()` left `req.body` unparsed and Zod rejected before checkout logic ran. It also verified the current file already fixes this. | Inspected `client/src/api/client.js` (commit `7aa79f7`), confirmed `const { headers, ...rest } = options` now preserves `Content-Type: application/json`, and re-tested checkout from `/cart` in the browser plus `vite build`. | Root cause confirmed and resolved; `POST /api/checkout` now parses JSON with `Idempotency-Key` intact and creates orders properly. |
 | 5 | **Component & accessibility review:** "Review `client/src/components/charts/Heatmap.jsx` against `design.md` for mobile 375px layout, color levels, and accessibility. Suggest or apply one small improvement." | CodeZero verified the horizontal scroll (`min-width: 780px`) and 5 exact `design.md` color levels, and caught an ARIA flaw: `role="img"` on the grid flattens the container so screen readers ignore individual cell `aria-label`s. | Checked `Heatmap.jsx` and `global.css` directly; implemented CodeZero's fix (`aria-hidden="true"` on the visual grid + visually hidden `.sr-only` list of active date/count labels), then ran `lint`, `format:check`, and `vite build`. | Heatmap now stays responsive on `375px` mobile while exposing readable date/order counts to assistive technology. |
 
