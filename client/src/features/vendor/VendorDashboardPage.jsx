@@ -130,25 +130,31 @@ export function VendorDashboardPage() {
     }
     setError(null);
     try {
-      const storeRes = await getMyStore();
-      setStore(storeRes.store);
+      const [storeResult, statsResult, productsResult, ordersResult] = await Promise.allSettled([
+        getMyStore(),
+        getMyStats(),
+        getMyProducts(),
+        getMyOrders(),
+      ]);
 
-      if (storeRes.store) {
+      if (storeResult.status === 'rejected') {
+        throw storeResult.reason;
+      }
+
+      const nextStore = storeResult.value.store;
+      setStore(nextStore);
+
+      if (nextStore) {
         setStoreEditForm({
-          name: storeRes.store.name,
-          bio: storeRes.store.bio || '',
-          avatarUrl: storeRes.store.avatarUrl || '',
-          bannerUrl: storeRes.store.bannerUrl || '',
-          adBannerUrl: storeRes.store.adBannerUrl || '',
+          name: nextStore.name,
+          bio: nextStore.bio || '',
+          avatarUrl: nextStore.avatarUrl || '',
+          bannerUrl: nextStore.bannerUrl || '',
+          adBannerUrl: nextStore.adBannerUrl || '',
         });
-        const [statsRes, productsRes, ordersRes] = await Promise.all([
-          getMyStats(),
-          getMyProducts(),
-          getMyOrders(),
-        ]);
-        setStats(statsRes);
-        setProducts(productsRes.products || []);
-        setOrders(ordersRes.orders || []);
+        if (statsResult.status === 'fulfilled') setStats(statsResult.value);
+        if (productsResult.status === 'fulfilled') setProducts(productsResult.value.products || []);
+        if (ordersResult.status === 'fulfilled') setOrders(ordersResult.value.orders || []);
       }
     } catch (err) {
       setError(err.message || 'Could not load vendor dashboard.');

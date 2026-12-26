@@ -9,5 +9,6 @@ export const listStores = asyncHandler(async (_req, res) => {
 
 export const getStore = asyncHandler(async (req, res) => {
   const result = await getPublicStoreBySlug(req.params.slug);
+  res.set('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=120');
   res.json(result);
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { listStores } from '../../api/stores.js';
-import { listProducts } from '../../api/products.js';
+import { getCachedStores, listStores } from '../../api/stores.js';
+import { getCachedProducts, listProducts } from '../../api/products.js';
 import { Card } from '../../components/ui/Card.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { ProductCard } from './ProductCard.jsx';
@@ -30,13 +30,24 @@ export function MarketplacePage() {
   const { addItem } = useCart();
   const [searchParams] = useSearchParams();
   const submittedQuery = (searchParams.get('q') || '').trim();
-  const [stores, setStores] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [pagination, setPagination] = useState({ page: 1, totalPages: 0, total: 0 });
+  const [stores, setStores] = useState(() => getCachedStores()?.stores || []);
+  const [products, setProducts] = useState(
+    () => getCachedProducts({ q: submittedQuery, page: 1, limit: 30 })?.products || []
+  );
+  const [pagination, setPagination] = useState(
+    () =>
+      getCachedProducts({ q: submittedQuery, page: 1, limit: 30 })?.pagination || {
+        page: 1,
+        totalPages: 0,
+        total: 0,
+      }
+  );
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState(loadViewMode);
-  const [storesLoading, setStoresLoading] = useState(true);
-  const [productsLoading, setProductsLoading] = useState(true);
+  const [storesLoading, setStoresLoading] = useState(() => !getCachedStores());
+  const [productsLoading, setProductsLoading] = useState(
+    () => !getCachedProducts({ q: submittedQuery, page: 1, limit: 30 })
+  );
   const [error, setError] = useState(null);
   const storesTrackRef = useRef(null);
 
@@ -62,13 +73,20 @@ export function MarketplacePage() {
 
   useEffect(() => {
     let active = true;
-    setStoresLoading(true);
+    const cached = getCachedStores();
+    if (cached) {
+      setStores(cached.stores || []);
+      setStoresLoading(false);
+    } else {
+      setStoresLoading(true);
+    }
+
     listStores()
       .then((storesData) => {
         if (active) setStores(storesData.stores || []);
       })
       .catch((err) => {
-        if (active) setError(err.message || 'Could not load stores.');
+        if (active && !cached) setError(err.message || 'Could not load stores.');
       })
       .finally(() => {
         if (active) setStoresLoading(false);
@@ -80,16 +98,25 @@ export function MarketplacePage() {
 
   useEffect(() => {
     let active = true;
-    setProductsLoading(true);
+    const query = { q: submittedQuery, page, limit: 30 };
+    const cached = getCachedProducts(query);
+    if (cached) {
+      setProducts(cached.products || []);
+      setPagination(cached.pagination || { page: 1, totalPages: 0, total: 0 });
+      setProductsLoading(false);
+    } else {
+      setProductsLoading(true);
+    }
     setError(null);
-    listProducts({ q: submittedQuery, page, limit: 30 })
+
+    listProducts(query)
       .then((productsData) => {
         if (!active) return;
         setProducts(productsData.products || []);
         setPagination(productsData.pagination || { page: 1, totalPages: 0, total: 0 });
       })
       .catch((err) => {
-        if (active) setError(err.message || 'Could not load products.');
+        if (active && !cached) setError(err.message || 'Could not load products.');
       })
       .finally(() => {
         if (active) setProductsLoading(false);

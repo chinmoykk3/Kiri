@@ -1,16 +1,31 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getStoreBySlug } from '../../api/stores.js';
+import { getCachedStoreBySlug, getStoreBySlug } from '../../api/stores.js';
 import { Card } from '../../components/ui/Card.jsx';
 import { ProductCard } from './ProductCard.jsx';
 
 export function StorefrontPage() {
   const { slug } = useParams();
-  const [state, setState] = useState({ loading: true, store: null, products: [], error: null });
+  const [state, setState] = useState(() => {
+    const cached = getCachedStoreBySlug(slug);
+    return cached
+      ? { loading: false, store: cached.store, products: cached.products || [], error: null }
+      : { loading: true, store: null, products: [], error: null };
+  });
 
   useEffect(() => {
     let active = true;
-    setState({ loading: true, store: null, products: [], error: null });
+    const cached = getCachedStoreBySlug(slug);
+    if (cached) {
+      setState({
+        loading: false,
+        store: cached.store,
+        products: cached.products || [],
+        error: null,
+      });
+    } else {
+      setState({ loading: true, store: null, products: [], error: null });
+    }
 
     getStoreBySlug(slug)
       .then((data) => {
@@ -24,7 +39,7 @@ export function StorefrontPage() {
         }
       })
       .catch((err) => {
-        if (active) {
+        if (active && !cached) {
           setState({ loading: false, store: null, products: [], error: err.message });
         }
       });
