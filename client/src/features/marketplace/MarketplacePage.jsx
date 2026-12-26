@@ -35,7 +35,8 @@ export function MarketplacePage() {
   const [pagination, setPagination] = useState({ page: 1, totalPages: 0, total: 0 });
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState(loadViewMode);
-  const [loading, setLoading] = useState(true);
+  const [storesLoading, setStoresLoading] = useState(true);
+  const [productsLoading, setProductsLoading] = useState(true);
   const [error, setError] = useState(null);
   const storesTrackRef = useRef(null);
 
@@ -61,23 +62,38 @@ export function MarketplacePage() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
+    setStoresLoading(true);
+    listStores()
+      .then((storesData) => {
+        if (active) setStores(storesData.stores || []);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Could not load stores.');
+      })
+      .finally(() => {
+        if (active) setStoresLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    Promise.all([listStores(), listProducts({ q: submittedQuery, page, limit: 30 })])
-      .then(([storesData, productsData]) => {
+  useEffect(() => {
+    let active = true;
+    setProductsLoading(true);
+    setError(null);
+    listProducts({ q: submittedQuery, page, limit: 30 })
+      .then((productsData) => {
         if (!active) return;
-        setStores(storesData.stores || []);
         setProducts(productsData.products || []);
         setPagination(productsData.pagination || { page: 1, totalPages: 0, total: 0 });
       })
       .catch((err) => {
-        if (active) setError(err.message || 'Could not load the marketplace.');
+        if (active) setError(err.message || 'Could not load products.');
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setProductsLoading(false);
       });
-
     return () => {
       active = false;
     };
@@ -119,7 +135,7 @@ export function MarketplacePage() {
           )}
         </div>
 
-        {loading ? (
+        {storesLoading ? (
           <div className="store-carousel">
             {[1, 2, 3, 4].map((n) => (
               <div
@@ -193,7 +209,7 @@ export function MarketplacePage() {
           </div>
         </div>
 
-        {loading ? (
+        {productsLoading ? (
           <div className="product-grid">
             {[1, 2, 3, 4].map((n) => (
               <div key={n} className="skeleton skeleton-product" aria-hidden="true" />

@@ -58,4 +58,7 @@ const productSchema = new mongoose.Schema(
   }
 );
 
+productSchema.index({ storeId: 1, active: 1, createdAt: -1 });
+productSchema.index({ active: 1, createdAt: -1 });
+
 export const Product = mongoose.model('Product', productSchema);

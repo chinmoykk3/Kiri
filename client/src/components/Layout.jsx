@@ -38,8 +38,8 @@ export function Layout({ children }) {
     <div className="site-shell">
       <header className="site-header">
         <div className="container header-inner">
-          <Link to="/" className="brand-mark">
-            kiri
+          <Link to="/" className="brand-mark" aria-label="Kiri home">
+            <img src="/kiri-wordmark.png" alt="Kiri" className="brand-wordmark" />
           </Link>
 
           <form className="header-search" onSubmit={handleSearchSubmit} role="search">

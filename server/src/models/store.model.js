@@ -56,4 +56,6 @@ const storeSchema = new mongoose.Schema(
   }
 );
 
+storeSchema.index({ status: 1, name: 1 });
+
 export const Store = mongoose.model('Store', storeSchema);

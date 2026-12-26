@@ -47,7 +47,10 @@ export function toProductDto(product, storeMap = null) {
 }
 
 export async function listApprovedStores() {
-  const stores = await Store.find({ status: 'approved' }).sort({ name: 1 }).lean();
+  const stores = await Store.find({ status: 'approved' })
+    .select('ownerId name slug bio avatarUrl adBannerUrl status createdAt')
+    .sort({ name: 1 })
+    .lean();
   return stores.map(toStoreDto);
 }
 
@@ -77,7 +80,7 @@ export async function listPublicProducts({ q, store, page, limit }) {
     storeFilter.slug = store;
   }
 
-  const approvedStores = await Store.find(storeFilter).lean();
+  const approvedStores = await Store.find(storeFilter).select('_id name slug avatarUrl').lean();
   const approvedIds = approvedStores.map((item) => item._id);
 
   if (approvedIds.length === 0) {
@@ -106,7 +109,12 @@ export async function listPublicProducts({ q, store, page, limit }) {
 
   const skip = (page - 1) * limit;
   const [products, total] = await Promise.all([
-    Product.find(productFilter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Product.find(productFilter)
+      .select('storeId name pricePaise stock reserved imageUrl active createdAt')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
     Product.countDocuments(productFilter),
   ]);
 

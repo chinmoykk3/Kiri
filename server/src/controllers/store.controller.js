@@ -3,6 +3,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const listStores = asyncHandler(async (_req, res) => {
   const stores = await listApprovedStores();
+  res.set('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
   res.json({ stores });
 });
 
