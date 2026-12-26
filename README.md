@@ -1,10 +1,6 @@
 # Kiri — Multi-Vendor Marketplace (MERN)
 
-<<<<<<< HEAD
-> **Status:** All phases (0–7) implemented and verified — 37/37 automated server tests passing, ESLint/Prettier/Vite build green, deployed on Vercel (`https://kiri-pi.vercel.app`), and all 5 Code0 activities logged below. Add screenshots or a short demo link before final submission.
-=======
 
->>>>>>> b59ec3c175f063804531ecbe1deeed4de4916a0d
 
 Small sellers get their own storefront without building a website. Buyers shop across stores with one cart, and stock is held during checkout so it cannot be oversold.
 
