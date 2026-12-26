@@ -440,15 +440,55 @@ cd server && npm test
 
 ## Screenshots & Demo
 
-_Screenshots to be added under `docs/screenshots/` (recommended set for submission):_
+Live deployment: **[https://kiri-pi.vercel.app](https://kiri-pi.vercel.app)**
 
-- **Marketplace (`/`):** Vendor ad carousel, stores carousel, header search, 6×5 product grid, and view-mode switcher
-- **Storefront (`/s/:slug`):** Cover banner hero, stall avatar, and filtered catalog
-- **Cart & Checkout (`/cart`):** Multi-store cart, add-to-cart toast, and sticky order summary
-- **Order Status (`/orders/:id`):** Reservation countdown and mock payment / webhook replay panel
-- **Vendor Dashboard (`/vendor`):** Editorial bento stats, 364-day heatmap, segment bar, product editor, and orders CSV export
-- **Admin Dashboard (`/admin`):** Platform KPIs, store approval queue, orders refund actions, and moderation tabs
-- **Auth (`/login`):** Email/password login + Sign in with Google button
+### Marketplace & Storefronts
+
+**Marketplace (`/`)** — Header search, featured vendor banner carousel, approved stores carousel, 4 view modes (`Grid` / `Compact` / `List` / `Table`), and product grid.
+
+![Kiri Marketplace](docs/screenshots/01-marketplace.jpg)
+
+**Storefront (`/s/kiri-electronics`)** — Store cover banner hero, `@handle`, and 30 products in a 6-column responsive grid with INR pricing and live stock availability.
+
+![Kiri Storefront](docs/screenshots/02-storefront.jpg)
+
+### Cart, Checkout & Idempotent Webhooks
+
+**Cart (`/cart`)** — Items grouped by stall with sticky INR order summary and 10-minute stock reservation note.
+
+![Kiri Cart](docs/screenshots/03-cart.jpg)
+
+**Order Status — Pending (`/orders/:id`)** — Live hold countdown (`10:18`) and mock payment gateway panel (`Pay`, `Fail`, `Send webhook twice`, `Refresh status`).
+
+![Order Pending](docs/screenshots/04-order-pending.jpg)
+
+**Order Status — Failed** — Simulated `payment.failed` HMAC-SHA256 webhook transition releasing held stock.
+
+![Order Failed](docs/screenshots/05-order-failed.jpg)
+
+**Order Status — Late Success (`refund_required`) & Duplicate Replay** — Late `payment.succeeded` flagged safely as `refund_required` without re-deducting stock, plus replayed webhook verified as `outcome: duplicate, duplicate: true`.
+
+![Order Refund Required and Webhook Replay](docs/screenshots/06-order-refund-replay.jpg)
+
+**Buyer Orders History (`/orders`)** — Full checkout and hold history showing `PAID` and `REFUND REQUIRED` states.
+
+![Buyer Orders](docs/screenshots/07-orders.jpg)
+
+### Vendor & Admin Dashboards
+
+**Vendor Dashboard (`/vendor`)** — Editorial Tech Wrapped bento metrics (`Revenue`, `Orders`, `Units Sold`, `Low Stock`, `Held Now`), product revenue breakdown, and 364-day daily orders heatmap.
+
+![Vendor Dashboard](docs/screenshots/08-vendor-dashboard.jpg)
+
+**Admin Dashboard (`/admin`)** — Platform KPIs, `Revenue by Store` segment bar, `1 refund due` indicator, and searchable/filterable Store Approvals table.
+
+![Admin Dashboard](docs/screenshots/09-admin-dashboard.jpg)
+
+### Authentication & Email OTP
+
+| Sign In (with Google) | Create Account (with Google) | Forgot Password (Email OTP) |
+| --- | --- | --- |
+| ![Login](docs/screenshots/10-login.jpg) | ![Register](docs/screenshots/12-register.jpg) | ![Forgot Password](docs/screenshots/11-forgot-password.jpg) |
 
 ---
 
@@ -466,7 +506,11 @@ _Screenshots to be added under `docs/screenshots/` (recommended set for submissi
 
 ## Code0 Development Log
 
-Five activities completed using the Code0 VS Code extension (`frigga.code0`) and independently verified against the codebase, tests, and browser:
+### AI Development Experience
+
+I used the **Code0 VS Code extension (`frigga.code0`)** as an interactive engineering reviewer and debugging partner throughout development—not to blindly copy code, but to trace request lifecycles, pressure-test concurrency edge cases, spot missing test coverage, confirm root causes of real bugs, and audit accessibility. Every Code0 suggestion was independently verified by reading the referenced source files, reproducing or writing Vitest tests, and checking the running app in the browser before keeping any change.
+
+Five specific tasks completed using Code0:
 
 | # | Activity and prompt | How it helped | What I verified | Outcome |
 | --- | --- | --- | --- | --- |
