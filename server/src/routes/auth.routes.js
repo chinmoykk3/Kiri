@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import {
   forgotPasswordSchema,
+  googleAuthSchema,
   loginSchema,
   registerSchema,
   resendOtpSchema,
@@ -15,6 +16,7 @@ const router = Router();
 
 router.post('/register', validate(registerSchema), authController.register);
 router.post('/login', validate(loginSchema), authController.login);
+router.post('/google', validate(googleAuthSchema), authController.googleAuth);
 router.post('/logout', authController.logout);
 router.get('/me', requireAuth, authController.me);
 router.post('/verify-email', validate(verifyEmailSchema), authController.verifyEmail);

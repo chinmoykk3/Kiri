@@ -49,3 +49,10 @@ export function resetPassword(payload) {
     body: JSON.stringify(payload),
   });
 }
+
+export function googleAuth(payload) {
+  return apiFetch('/api/auth/google', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}

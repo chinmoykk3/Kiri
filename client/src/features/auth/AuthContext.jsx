@@ -50,8 +50,16 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
+  async function loginWithGoogle(payload) {
+    const data = await authApi.googleAuth(payload);
+    setUser(data.user);
+    return data.user;
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, verifyEmail }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout, verifyEmail, loginWithGoogle }}
+    >
       {children}
     </AuthContext.Provider>
   );

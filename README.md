@@ -13,8 +13,9 @@ Small sellers get their own storefront without building a website. Buyers shop a
 - "Annual report" style statistics
 - INR (`₹`) pricing stored as integer paise
 - Email OTP verification (signup) and password reset via Nodemailer + Gmail App Password (`EMAIL_MODE=mock` fallback for local dev/tests)
+- Optional **Sign in with Google** (Google Identity Services + `google-auth-library`, hidden cleanly until Client ID is set)
 
-**Stack:** MongoDB (Mongoose), Express.js, React.js (Vite, React Router), Node.js, Zod, bcryptjs, jsonwebtoken, Nodemailer, Vitest, Supertest, `mongodb-memory-server` (replica set), ESLint, Prettier
+**Stack:** MongoDB (Mongoose), Express.js, React.js (Vite, React Router), Node.js, Zod, bcryptjs, jsonwebtoken, google-auth-library, Nodemailer, Vitest, Supertest, `mongodb-memory-server` (replica set), ESLint, Prettier
 
 ## Documentation
 
@@ -66,6 +67,8 @@ npm run dev       # http://localhost:5173
 | `SMTP_USER` | Gmail address sending OTP emails |
 | `SMTP_PASS` | 16-character Gmail **App Password** (not your normal Gmail password) |
 | `EMAIL_FROM` | Optional sender header (defaults to `Kiri <SMTP_USER>`) |
+| `GOOGLE_CLIENT_ID` | Optional Google OAuth Web Client ID for `POST /api/auth/google` |
+| `VITE_GOOGLE_CLIENT_ID` | Optional Google OAuth Web Client ID in `client/.env` (shows Google button) |
 
 ## Deploy on Vercel
 
@@ -111,7 +114,7 @@ _Add 4–5 screenshots (Marketplace, Cart, Order Status + mock payment, Vendor b
 ## Testing
 
 - `npm run lint` and `npm run format:check` (from repo root) verify code style and formatting.
-- `cd server && npm test`. The 21 test cases are listed in `plan.md` (all passing across 8 test files / 37 tests using `mongodb-memory-server` replica set).
+- `cd server && npm test`. The 21 test cases are listed in `plan.md` (all passing across 9 test files / 40 tests using `mongodb-memory-server` replica set).
 
 ## Known limitations
 

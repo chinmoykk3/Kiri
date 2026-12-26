@@ -1108,6 +1108,33 @@ a {
   margin-top: 6px;
 }
 
+.oauth-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.oauth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgb(23 25 24 / 0.55);
+}
+
+.oauth-divider::before,
+.oauth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--grey);
+}
+
+.oauth-button-slot {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+}
+
 .field {
   display: flex;
   flex-direction: column;

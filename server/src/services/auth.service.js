@@ -1,11 +1,13 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { OAuth2Client } from 'google-auth-library';
 import { User } from '../models/user.model.js';
 import { AppError } from '../middleware/error.js';
 import { getJwtSecret } from '../middleware/auth.js';
 import { issueOtp, verifyOtp } from './otp.service.js';
 
 const SALT_ROUNDS = 10;
+const googleClient = new OAuth2Client();
 
 export function toPublicUser(user) {
   return {
@@ -127,7 +129,7 @@ export async function loginUser({ email, password }) {
   const normalizedEmail = email.trim().toLowerCase();
   const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash');
 
-  if (!user) {
+  if (!user || !user.passwordHash) {
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
   }
 
@@ -139,5 +141,73 @@ export async function loginUser({ email, password }) {
   return {
     user: toPublicUser(user),
     token: signToken(user),
+  };
+}
+
+export async function googleLoginOrRegister({ credential, role = 'buyer' }) {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    throw new AppError(503, 'GOOGLE_AUTH_DISABLED', 'Google sign-in is not configured yet.');
+  }
+
+  if (role === 'admin') {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Admin accounts cannot be self-registered.');
+  }
+
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: clientId,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw new AppError(401, 'INVALID_GOOGLE_TOKEN', 'Invalid or expired Google sign-in token.');
+  }
+
+  if (!payload?.sub || !payload?.email) {
+    throw new AppError(401, 'INVALID_GOOGLE_TOKEN', 'Google account details are incomplete.');
+  }
+  if (!payload.email_verified) {
+    throw new AppError(401, 'UNVERIFIED_GOOGLE_EMAIL', 'Please verify your Google email first.');
+  }
+
+  const normalizedEmail = payload.email.trim().toLowerCase();
+  const googleId = payload.sub;
+
+  let user = await User.findOne({ $or: [{ googleId }, { email: normalizedEmail }] });
+  let isNew = false;
+
+  if (user) {
+    let changed = false;
+    if (!user.googleId) {
+      user.googleId = googleId;
+      changed = true;
+    }
+    if (!user.emailVerified) {
+      user.emailVerified = true;
+      changed = true;
+    }
+    if (changed) {
+      await user.save();
+    }
+  } else {
+    const displayName = (payload.name || normalizedEmail.split('@')[0] || 'Kiri User')
+      .trim()
+      .slice(0, 100);
+    user = await User.create({
+      name: displayName.length >= 2 ? displayName : `${displayName} User`,
+      email: normalizedEmail,
+      googleId,
+      role,
+      emailVerified: true,
+    });
+    isNew = true;
+  }
+
+  return {
+    user: toPublicUser(user),
+    token: signToken(user),
+    isNew,
   };
 }

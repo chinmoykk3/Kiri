@@ -3,9 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card } from '../../components/ui/Card.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { useAuth } from './AuthContext.jsx';
+import { GoogleSignInButton } from './GoogleSignInButton.jsx';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
@@ -22,6 +23,19 @@ export function LoginPage() {
       navigate('/');
     } catch (err) {
       setError(err.message || 'Sign in failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleCredential(credential) {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await loginWithGoogle({ credential, role: 'buyer' });
+      navigate('/');
+    } catch (err) {
+      setError(err.message || 'Google sign-in failed.');
     } finally {
       setSubmitting(false);
     }
@@ -66,6 +80,12 @@ export function LoginPage() {
             {submitting ? 'Signing in...' : 'Sign in'}
           </Button>
         </form>
+
+        <GoogleSignInButton
+          text="continue_with"
+          onCredential={handleGoogleCredential}
+          onError={(msg) => setError(msg)}
+        />
 
         <p className="muted-copy">
           <Link to="/forgot-password" className="inline-link">

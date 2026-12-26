@@ -1,5 +1,6 @@
 import { COOKIE_NAME, getCookieOptions } from '../middleware/auth.js';
 import {
+  googleLoginOrRegister,
   loginUser,
   registerUser,
   requestPasswordReset,
@@ -14,6 +15,12 @@ export const register = asyncHandler(async (req, res) => {
   const { user, token, otpSent } = await registerUser(req.body);
   res.cookie(COOKIE_NAME, token, getCookieOptions());
   res.status(201).json({ user, otpSent });
+});
+
+export const googleAuth = asyncHandler(async (req, res) => {
+  const { user, token, isNew } = await googleLoginOrRegister(req.body);
+  res.cookie(COOKIE_NAME, token, getCookieOptions());
+  res.status(isNew ? 201 : 200).json({ user, isNew });
 });
 
 export const verifyEmail = asyncHandler(async (req, res) => {

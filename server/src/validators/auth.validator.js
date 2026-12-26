@@ -36,3 +36,8 @@ export const resetPasswordSchema = z.object({
   code: otpCodeSchema,
   newPassword: z.string().min(8, 'Password must be at least 8 characters.').max(128),
 });
+
+export const googleAuthSchema = z.object({
+  credential: z.string().trim().min(20, 'Missing Google credential.'),
+  role: z.enum(['buyer', 'vendor']).default('buyer'),
+});
