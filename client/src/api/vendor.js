@@ -55,3 +55,30 @@ export function shipOrder(id) {
 export function getMyStats() {
   return apiFetch('/api/vendor/stats');
 }
+
+export function getMyBills(params = {}) {
+  const qs = new URLSearchParams();
+  if (params.status) qs.set('status', params.status);
+  if (params.paymentMethod) qs.set('paymentMethod', params.paymentMethod);
+  if (params.q) qs.set('q', params.q);
+  const query = qs.toString();
+  return apiFetch(`/api/vendor/bills${query ? `?${query}` : ''}`);
+}
+
+export function getMyBill(id) {
+  return apiFetch(`/api/vendor/bills/${encodeURIComponent(id)}`);
+}
+
+export function createMyBill(payload, idempotencyKey) {
+  return apiFetch('/api/vendor/bills', {
+    method: 'POST',
+    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {},
+    body: JSON.stringify(payload),
+  });
+}
+
+export function voidMyBill(id) {
+  return apiFetch(`/api/vendor/bills/${encodeURIComponent(id)}/void`, {
+    method: 'PATCH',
+  });
+}

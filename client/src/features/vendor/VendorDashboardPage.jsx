@@ -442,6 +442,9 @@ export function VendorDashboardPage() {
           </div>
 
           <div className="actions-inline">
+            <Link to="/vendor/billing" className="btn btn--primary btn--sm">
+              Offline Billing (POS)
+            </Link>
             <Button
               variant="outline"
               className="btn--sm"
@@ -450,7 +453,7 @@ export function VendorDashboardPage() {
               {editingStore ? 'Close profile' : 'Edit stall'}
             </Button>
             {store.status === 'approved' && (
-              <Link to={`/s/${store.slug}`} className="btn btn--primary btn--sm">
+              <Link to={`/s/${store.slug}`} className="btn btn--outline btn--sm">
                 View storefront →
               </Link>
             )}
@@ -541,8 +544,8 @@ export function VendorDashboardPage() {
             variant="dark"
             className="span-6 vendor-stat"
             label="Revenue"
-            value={formatPaise(stats.revenuePaise)}
-            context="from paid orders (your items only)"
+            value={formatPaise(stats.combinedRevenuePaise ?? stats.revenuePaise)}
+            context={`Online: ${formatPaise(stats.revenuePaise)} · Offline: ${formatPaise(stats.offlineRevenuePaise || 0)} (${stats.offlineBillsCount || 0} bills)`}
           />
           <StatCard
             variant="white"

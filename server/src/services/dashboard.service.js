@@ -1,4 +1,5 @@
 import { Order } from '../models/order.model.js';
+import { Invoice } from '../models/invoice.model.js';
 import { Product } from '../models/product.model.js';
 import { Store } from '../models/store.model.js';
 import { AppError } from '../middleware/error.js';
@@ -75,61 +76,83 @@ export async function getVendorStats(ownerId) {
   oneYearAgo.setDate(oneYearAgo.getDate() - 364);
   oneYearAgo.setHours(0, 0, 0, 0);
 
-  const [paidSummaryRows, productRows, dailyRows, products] = await Promise.all([
-    Order.aggregate([
-      { $match: { status: 'paid', 'items.storeId': store._id } },
-      { $unwind: '$items' },
-      { $match: { 'items.storeId': store._id } },
-      {
-        $group: {
-          _id: null,
-          revenuePaise: { $sum: { $multiply: ['$items.pricePaise', '$items.qty'] } },
-          unitsSold: { $sum: '$items.qty' },
-          orderIds: { $addToSet: '$_id' },
+  const [paidSummaryRows, productRows, dailyRows, products, offlineSummaryRows] = await Promise.all(
+    [
+      Order.aggregate([
+        { $match: { status: 'paid', 'items.storeId': store._id } },
+        { $unwind: '$items' },
+        { $match: { 'items.storeId': store._id } },
+        {
+          $group: {
+            _id: null,
+            revenuePaise: { $sum: { $multiply: ['$items.pricePaise', '$items.qty'] } },
+            unitsSold: { $sum: '$items.qty' },
+            orderIds: { $addToSet: '$_id' },
+          },
         },
-      },
-      {
-        $project: {
-          _id: 0,
-          revenuePaise: 1,
-          unitsSold: 1,
-          paidOrders: { $size: '$orderIds' },
+        {
+          $project: {
+            _id: 0,
+            revenuePaise: 1,
+            unitsSold: 1,
+            paidOrders: { $size: '$orderIds' },
+          },
         },
-      },
-    ]),
-    Order.aggregate([
-      { $match: { status: 'paid', 'items.storeId': store._id } },
-      { $unwind: '$items' },
-      { $match: { 'items.storeId': store._id } },
-      {
-        $group: {
-          _id: '$items.productId',
-          label: { $first: '$items.name' },
-          valuePaise: { $sum: { $multiply: ['$items.pricePaise', '$items.qty'] } },
+      ]),
+      Order.aggregate([
+        { $match: { status: 'paid', 'items.storeId': store._id } },
+        { $unwind: '$items' },
+        { $match: { 'items.storeId': store._id } },
+        {
+          $group: {
+            _id: '$items.productId',
+            label: { $first: '$items.name' },
+            valuePaise: { $sum: { $multiply: ['$items.pricePaise', '$items.qty'] } },
+          },
         },
-      },
-      { $sort: { valuePaise: -1 } },
-    ]),
-    Order.aggregate([
-      {
-        $match: {
-          'items.storeId': store._id,
-          createdAt: { $gte: oneYearAgo },
+        { $sort: { valuePaise: -1 } },
+      ]),
+      Order.aggregate([
+        {
+          $match: {
+            'items.storeId': store._id,
+            createdAt: { $gte: oneYearAgo },
+          },
         },
-      },
-      {
-        $group: {
-          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-          count: { $sum: 1 },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+            count: { $sum: 1 },
+          },
         },
-      },
-      { $sort: { _id: 1 } },
-      { $project: { _id: 0, date: '$_id', count: 1 } },
-    ]),
-    Product.find({ storeId: store._id }).lean(),
-  ]);
+        { $sort: { _id: 1 } },
+        { $project: { _id: 0, date: '$_id', count: 1 } },
+      ]),
+      Product.find({ storeId: store._id }).lean(),
+      Invoice.aggregate([
+        { $match: { storeId: store._id, status: 'paid' } },
+        {
+          $group: {
+            _id: null,
+            offlineRevenuePaise: { $sum: '$totalPaise' },
+            offlineBillsCount: { $sum: 1 },
+            offlineUnitsSold: {
+              $sum: {
+                $sum: '$items.qty',
+              },
+            },
+          },
+        },
+      ]),
+    ]
+  );
 
   const summary = paidSummaryRows[0] || { revenuePaise: 0, unitsSold: 0, paidOrders: 0 };
+  const offlineSummary = offlineSummaryRows[0] || {
+    offlineRevenuePaise: 0,
+    offlineBillsCount: 0,
+    offlineUnitsSold: 0,
+  };
   const heldNow = products.reduce((sum, product) => sum + (product.reserved || 0), 0);
   const lowStockCount = products.filter(
     (product) => product.active && product.stock - product.reserved <= 3
@@ -148,6 +171,10 @@ export async function getVendorStats(ownerId) {
     revenuePaise: summary.revenuePaise,
     paidOrders: summary.paidOrders,
     unitsSold: summary.unitsSold,
+    offlineRevenuePaise: offlineSummary.offlineRevenuePaise,
+    offlineBillsCount: offlineSummary.offlineBillsCount,
+    offlineUnitsSold: offlineSummary.offlineUnitsSold,
+    combinedRevenuePaise: summary.revenuePaise + offlineSummary.offlineRevenuePaise,
     lowStockCount,
     heldNow,
     totalProducts: products.length,

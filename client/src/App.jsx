@@ -12,6 +12,7 @@ import { RegisterPage } from './features/auth/RegisterPage.jsx';
 import { VerifyEmailPage } from './features/auth/VerifyEmailPage.jsx';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage.jsx';
 import { VendorDashboardPage } from './features/vendor/VendorDashboardPage.jsx';
+import { VendorBillingPage } from './features/vendor/VendorBillingPage.jsx';
 import { AdminDashboardPage } from './features/admin/AdminDashboardPage.jsx';
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/vendor" element={<VendorDashboardPage />} />
+            <Route path="/vendor/billing" element={<VendorBillingPage />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
           </Routes>
         </Layout>

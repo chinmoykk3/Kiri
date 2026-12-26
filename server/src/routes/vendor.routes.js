@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import * as vendorController from '../controllers/vendor.controller.js';
+import * as billingController from '../controllers/billing.controller.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { createBillSchema, listBillsQuerySchema } from '../validators/billing.validator.js';
 import {
   createProductSchema,
   createStoreSchema,
@@ -39,5 +41,14 @@ router.patch(
   vendorController.shipOrder
 );
 router.get('/stats', vendorController.getMyStats);
+
+router.get('/bills', validate(listBillsQuerySchema, 'query'), billingController.getMyBills);
+router.get('/bills/:id', validate(objectIdParamSchema, 'params'), billingController.getMyBill);
+router.post('/bills', validate(createBillSchema), billingController.createMyBill);
+router.patch(
+  '/bills/:id/void',
+  validate(objectIdParamSchema, 'params'),
+  billingController.voidMyBill
+);
 
 export default router;
