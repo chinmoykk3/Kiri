@@ -1204,6 +1204,36 @@ a {
   overflow-x: auto;
 }
 
+.table-wrap--scroll {
+  max-height: 420px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--grey) transparent;
+}
+
+.table-wrap--scroll .data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--white);
+  box-shadow: inset 0 -1px 0 var(--grey);
+}
+
+.table-wrap--scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.table-wrap--scroll::-webkit-scrollbar-thumb {
+  background: var(--grey);
+  border-radius: 999px;
+}
+
+.table-wrap--scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 .data-table {
   width: 100%;
   border-collapse: collapse;

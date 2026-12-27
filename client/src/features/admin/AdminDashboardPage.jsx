@@ -382,7 +382,7 @@ export function AdminDashboardPage() {
           {filteredStores.length === 0 ? (
             <p className="muted-copy">No stores match the current filter.</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap table-wrap--scroll">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -489,7 +489,7 @@ export function AdminDashboardPage() {
           {filteredOrders.length === 0 ? (
             <p className="muted-copy">No orders match the selected status.</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap table-wrap--scroll">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -567,7 +567,7 @@ export function AdminDashboardPage() {
           {filteredProducts.length === 0 ? (
             <p className="muted-copy">No products match the current filter.</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap table-wrap--scroll">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -587,7 +587,12 @@ export function AdminDashboardPage() {
                         <div className="table-product-cell">
                           <div className="table-thumb">
                             {product.imageUrl ? (
-                              <img src={product.imageUrl} alt="" className="product-img" />
+                              <img
+                                src={product.imageUrl}
+                                alt=""
+                                className="product-img"
+                                loading="lazy"
+                              />
                             ) : (
                               <span className="mono-meta">—</span>
                             )}
@@ -669,7 +674,7 @@ export function AdminDashboardPage() {
           {filteredUsers.length === 0 ? (
             <p className="muted-copy">No users match the current filter.</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap table-wrap--scroll">
               <table className="data-table">
                 <thead>
                   <tr>
