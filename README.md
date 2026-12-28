@@ -1,4 +1,5 @@
-# Kiri — Multi-Vendor Marketplace (MERN)
+# Kiri — Multi-Vendor Marketplace Software and event stall system
+
 
 **Small sellers get their own storefront without building a website. Buyers shop across independent stalls with one cart, and stock is held during checkout so items cannot be oversold.**
 
